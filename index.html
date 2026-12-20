@@ -25,7 +25,7 @@ button{cursor:pointer}
 <body>
 
 <style>
-header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:3px solid var(--oliva);padding:calc(env(safe-area-inset-top) + 8px) 14px 8px;display:flex;align-items:center;gap:10px}
+header{background:#fff;border-bottom:3px solid var(--oliva);padding:calc(env(safe-area-inset-top) + 8px) 14px 8px;display:flex;align-items:center;gap:10px}
 header img{height:34px}
 header .tit{flex:1;font-weight:700;color:var(--verde);line-height:1.1}
 header .tit small{display:block;font-weight:500;color:var(--oliva);font-size:12px}
@@ -38,9 +38,15 @@ header .tit small{display:block;font-weight:500;color:var(--oliva);font-size:12p
   <div class="tit">Estoque<small>Nutrição Animal</small></div>
   <span id="rede" class="pill on">Online</span>
 </header>
+<nav>
+  <button data-v="lancar" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>Lançar</button>
+  <button data-v="hist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Histórico</button>
+  <button data-v="exp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M7 8l5-5 5 5M5 21h14"/></svg>Exportar<span class="badge hidden" id="badge"></span></button>
+  <button data-v="aj"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Ajustes</button>
+</nav>
 
 <style>
-main{padding:14px 14px calc(env(safe-area-inset-bottom) + 90px);max-width:640px;margin:0 auto}
+main{padding:14px 14px calc(env(safe-area-inset-bottom) + 110px);max-width:640px;margin:0 auto}
 h2{font-size:20px;margin:6px 0 12px;color:var(--verde)}
 .card{background:#fff;border:1px solid var(--linha);border-radius:14px;padding:14px;margin-bottom:12px}
 .big{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:64px;border:0;border-radius:14px;background:var(--verde);color:#fff;font-size:19px;font-weight:700;margin-bottom:10px}
@@ -206,23 +212,18 @@ h2{font-size:20px;margin:6px 0 12px;color:var(--verde)}
 </main>
 
 <style>
-nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#fff;border-top:1px solid var(--linha);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom)}
-nav button{border:0;background:none;min-height:62px;font-size:13px;font-weight:700;color:var(--cinza);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;position:relative}
-nav button[aria-current=page]{color:var(--verde)}
+nav{position:sticky;top:0;z-index:6;background:#fff;border-bottom:1px solid var(--linha);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));box-shadow:0 2px 6px rgba(0,0,0,.06)}
+nav button{border:0;background:none;min-height:58px;border-bottom:3px solid transparent;font-size:13px;font-weight:700;color:var(--cinza);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;position:relative}
+nav button[aria-current=page]{color:var(--verde);border-bottom-color:var(--verde)}
 nav svg{width:24px;height:24px}
 nav .badge{position:absolute;top:6px;left:calc(50% + 6px);background:var(--erro);color:#fff;border-radius:99px;font-size:11px;padding:1px 6px}
-#toast{position:fixed;left:14px;right:14px;bottom:calc(env(safe-area-inset-bottom) + 76px);z-index:9;background:var(--tinta);color:#fff;border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:10px;max-width:612px;margin:0 auto;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+#toast{position:fixed;left:14px;right:14px;bottom:calc(env(safe-area-inset-bottom) + 84px);z-index:9;background:var(--tinta);color:#fff;border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:10px;max-width:612px;margin:0 auto;box-shadow:0 6px 20px rgba(0,0,0,.25)}
 #toast span{flex:1}
 #toast button{background:none;border:0;color:#CFE6B8;font-weight:800;min-height:40px}
 #dlg{position:fixed;inset:0;z-index:10;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:20px}
 #dlg .card{max-width:420px;width:100%}
 </style>
-<nav>
-  <button data-v="lancar" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>Lançar</button>
-  <button data-v="hist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Histórico</button>
-  <button data-v="exp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M7 8l5-5 5 5M5 21h14"/></svg>Exportar<span class="badge hidden" id="badge"></span></button>
-  <button data-v="aj"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Ajustes</button>
-</nav>
+
 <div id="toast" class="hidden" role="status"><span id="toastTxt"></span><button id="toastBtn"></button></div>
 <div id="dlg" class="hidden"><div class="card"><p id="dlgTxt" style="margin-top:0"></p><div class="linha-bts"><button class="btn" id="dlgNao">Cancelar</button><button class="btn pri" id="dlgSim">Confirmar</button></div></div></div>
 
@@ -235,7 +236,7 @@ const CHAVE = 'estoqueNutricao.v1';
 const PARAM_PRODUTO = 'r9b42fa5d7cac4fa08dc9a4ca83179f62';   // campo "Produto" do link do Forms
 const BANCADAS = ['Carne', 'Herbívoros', 'Aves', 'Primatas', 'Biotério'];
 const EQUIPE_PADRAO = ['Lucas', 'Claudio', 'Rafaela', 'Fernanda'];
-const APP_VERSAO = '1.1';
+const APP_VERSAO = '1.2';
 const PRODS = (window.PRODUTOS || []);
 const $ = id => document.getElementById(id);
 const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/\s+/g, ' ').trim();
