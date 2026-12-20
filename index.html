@@ -138,7 +138,7 @@ h2{font-size:20px;margin:6px 0 12px;color:var(--verde)}
     <div id="conv" class="muted" style="margin-top:6px;font-weight:600"></div>
     <div id="blVal" class="hidden"><div class="rot" id="rotVal">Validade</div><input id="fVal" type="date" style="width:100%;min-height:52px;border-radius:12px;border:2px solid var(--linha);padding:0 12px;font-size:18px;background:#fff"><div id="avisoVal" style="margin-top:6px;font-weight:700;color:var(--erro)"></div></div>
     <div class="muted" style="margin-top:12px">Lançando como <b id="fQuem"></b></div>
-    <details style="margin-top:12px"><summary class="muted">Lançamento de outro dia</summary><input id="fData" type="date" style="margin-top:8px"></details>
+    <details style="margin-top:12px"><summary class="muted">Lançamento de outro dia</summary><input id="fData" type="date" style="margin-top:8px"><div id="avisoData" class="muted" style="margin-top:6px;font-weight:700"></div></details>
     <div id="erroForm"></div>
     <div class="linha-bts" style="margin-top:14px"><button class="btn" id="bCancelaForm">Cancelar</button><button class="btn pri" id="bSalvar" style="flex:2;min-height:56px;font-size:18px">Salvar</button></div>
   </div>
@@ -264,13 +264,19 @@ const CHAVE = 'estoqueNutricao.v1';
 const PARAM_PRODUTO = 'r9b42fa5d7cac4fa08dc9a4ca83179f62';   // campo "Produto" do link do Forms
 const BANCADAS = ['Carne', 'Herbívoros', 'Aves', 'Primatas', 'Biotério'];
 const EQUIPE = (window.EQUIPE || []).map(s => String(s).trim()).filter(Boolean);
-const APP_VERSAO = '2.4';
+const APP_VERSAO = '2.5';
 const PRODS = (window.PRODUTOS || []);
 const $ = id => document.getElementById(id);
 const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/\s+/g, ' ').trim();
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad = n => String(n).padStart(2, '0');
 const hojeISO = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+const MAX_FUTURO = 5;   // dias à frente permitidos (ex.: carrinho separado para o dia seguinte)
+const isoMais = n => { const d = new Date(); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+const diasAte = iso => Math.round((new Date(iso + 'T12:00') - new Date(hojeISO() + 'T12:00')) / 864e5);
+const dm = iso => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
+const DIAS_SEM = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+function textoData(iso) { const n = diasAte(iso); const sem = DIAS_SEM[new Date(iso + 'T12:00').getDay()]; return n === 1 ? `amanhã (${sem}, ${dm(iso)})` : n === -1 ? `ontem (${dm(iso)})` : `${sem}, ${dm(iso)}`; }
 const idxNome = new Map(PRODS.map(p => [norm(p.n), p]));
 const idxCod = new Map(PRODS.map(p => [String(p.c).trim(), p]));
 
@@ -428,7 +434,7 @@ function abrirForm(p) {
   if (!p) return;
   atual = p; mostrar('form');
   $('fProd').textContent = p.n; $('fUn').textContent = 'Contar em: ' + p.u; $('fCod').textContent = 'Código ' + p.c;
-  $('fQtd').value = ''; $('fNF').value = ''; $('fVal').value = ''; $('fData').value = hojeISO(); $('erroForm').textContent = '';
+  $('fQtd').value = ''; $('fNF').value = ''; $('fVal').value = ''; $('fData').value = hojeISO(); $('fData').max = isoMais(MAX_FUTURO); $('avisoData').textContent = ''; $('erroForm').textContent = '';
   banc = ''; $('fQuem').textContent = st.usuario || '— configure em Ajustes';
   segmento('segBanc', BANCADAS, banc, v => { banc = v; });
   // Unidade do lançamento: embalagem (padrão) ou peso/volume, quando o produto tem conteúdo cadastrado
@@ -488,9 +494,15 @@ function mostrarQtd(n) { $('fQtd').value = String(Math.round(n * 1000) / 1000).r
 $('bMais').addEventListener('click', () => { const n = lerQtd(); mostrarQtd((isNaN(n) ? 0 : n) + 1); mostrarConv(); });
 $('fQtd').addEventListener('input', () => mostrarConv());
 $('fVal').addEventListener('input', avisoValidade);
+$('fData').addEventListener('input', () => {
+  const v = $('fData').value, n = v ? diasAte(v) : 0, el = $('avisoData');
+  el.style.color = n > MAX_FUTURO ? 'var(--erro)' : n > 0 ? '#8A4B00' : '';
+  el.textContent = !v || n === 0 ? '' : n > MAX_FUTURO ? `Só é possível lançar até ${MAX_FUTURO} dias à frente.` : n > 0 ? `Lançamento para ${textoData(v)}.` : `Lançamento retroativo: ${textoData(v)}.`;
+  if (mov === 'Contagem') definirMov(mov);
+});
 $('bMenos').addEventListener('click', () => { const n = lerQtd(); mostrarQtd(Math.max(0, (isNaN(n) ? 0 : n) - 1)); mostrarConv(); });
 $('bCancelaForm').addEventListener('click', () => mostrar('inicio'));
-$('bSalvar').addEventListener('click', () => {
+$('bSalvar').addEventListener('click', async () => {
   const err = m => { $('erroForm').textContent = m; };
   const q = lerQtd();
   if (!st.dev) return err('Antes, dê um nome a este celular em Ajustes.');
@@ -505,6 +517,9 @@ $('bSalvar').addEventListener('click', () => {
   const pedeVal = atual.v !== false && (mov === 'Entrada' || mov === 'Contagem');
   if (pedeVal && q > 0 && !$('fVal').value) return err(mov === 'Contagem' ? 'Informe a validade mais próxima encontrada na prateleira.' : 'Informe a validade do produto recebido.');
   const agora = new Date(); const dia = $('fData').value || hojeISO();
+  const nDias = diasAte(dia);
+  if (nDias > MAX_FUTURO) return err(`A data está ${nDias} dias à frente. O limite é ${MAX_FUTURO} dias. Confira o dia e o ano.`);
+  if (nDias > 0 && !(await confirmar(`Lançamento para ${textoData(dia)}. É isso mesmo?`))) return;
   const ts = `${dia} ${pad(agora.getHours())}:${pad(agora.getMinutes())}:${pad(agora.getSeconds())}`;
   st.seq = (st.seq || 0) + 1;
   const qc = qtdConvertida(q);
