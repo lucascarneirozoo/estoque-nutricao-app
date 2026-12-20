@@ -263,7 +263,7 @@ const CHAVE = 'estoqueNutricao.v1';
 const PARAM_PRODUTO = 'r9b42fa5d7cac4fa08dc9a4ca83179f62';   // campo "Produto" do link do Forms
 const BANCADAS = ['Carne', 'Herbívoros', 'Aves', 'Primatas', 'Biotério'];
 const EQUIPE = (window.EQUIPE || []).map(s => String(s).trim()).filter(Boolean);
-const APP_VERSAO = '2.2';
+const APP_VERSAO = '2.3';
 const PRODS = (window.PRODUTOS || []);
 const $ = id => document.getElementById(id);
 const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/\s+/g, ' ').trim();
@@ -431,14 +431,8 @@ function abrirForm(p) {
   banc = ''; $('fQuem').textContent = st.usuario || '— configure em Ajustes';
   segmento('segBanc', BANCADAS, banc, v => { banc = v; });
   // Unidade do lançamento: embalagem (padrão) ou peso/volume, quando o produto tem conteúdo cadastrado
-  const opPeso = !p.g && p.e > 0;
-  unid = p.g ? 'peso' : 'emb';
-  $('blUnid').classList.toggle('hidden', !opPeso);
-  if (opPeso) {
-    const rotEmb = p.u, rotPeso = p.su;
-    segmento('segUnid', [rotEmb, rotPeso], rotEmb, v => { unid = v === rotPeso ? 'peso' : 'emb'; ajustarUnid(); });
-  }
-  ajustarUnid();
+  opPeso = !p.g && p.e > 0;
+  montarUnid();
   definirMov(mov);
   document.querySelectorAll('#segMov button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === mov));
 }
@@ -446,7 +440,8 @@ function definirMov(v) {
   mov = v;
   $('blBanc').classList.toggle('hidden', v !== 'Saída');
   $('blNF').classList.toggle('hidden', v !== 'Entrada');
-  $('rotQtd').textContent = v === 'Contagem' ? 'Quantidade contada (só fechadas)' : 'Quantidade';
+  $('rotQtd').textContent = v === 'Contagem' ? 'Quantidade contada' : v === 'Entrada' ? 'Quantidade recebida' : 'Quantidade';
+  if (atual) montarUnid();
   const ac = $('avisoCont'); ac.classList.add('hidden');
   if (v === 'Contagem' && atual) {
     const mes = ($('fData').value || hojeISO()).slice(0, 7);
@@ -455,7 +450,16 @@ function definirMov(v) {
   }
 }
 $('segMov').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; document.querySelectorAll('#segMov button').forEach(x => x.setAttribute('aria-pressed', x === b)); definirMov(b.dataset.v); });
-let unid = 'emb';
+let unid = 'emb', opPeso = false;
+// Escolha "embalagem ou kg": não aparece em Entrada (entradas são sempre na unidade principal do produto).
+function montarUnid() {
+  if (!atual) return;
+  unid = atual.g ? 'peso' : 'emb';
+  const mostra = opPeso && mov !== 'Entrada';
+  $('blUnid').classList.toggle('hidden', !mostra);
+  if (mostra) { const rotEmb = atual.u, rotPeso = atual.su; segmento('segUnid', [rotEmb, rotPeso], rotEmb, v => { unid = v === rotPeso ? 'peso' : 'emb'; ajustarUnid(); }); }
+  ajustarUnid();
+}
 const nomeEmb = (p, n) => { const t = (p.t || 'embalagem').toLowerCase(); return n === 1 ? t : t + 's'; };
 function ajustarUnid() {
   if (!atual) return;
@@ -481,7 +485,10 @@ $('bSalvar').addEventListener('click', () => {
   if (!st.dev) return err('Antes, dê um nome a este celular em Ajustes.');
   if (isNaN(q)) return err('Digite a quantidade (só números).');
   if (!st.usuario) return err('Antes, o responsável precisa definir o usuário deste aparelho em Ajustes.');
-  if (!atual.g && unid === 'emb' && Math.round(q) !== q) return err(`Em ${nomeEmb(atual, 2)} fechad${/caixa|garrafa|lata|unidade/i.test(atual.t) ? 'a' : 'o'}s use número inteiro. Para quantidade quebrada, escolha "${atual.su}".`);
+  if (!atual.g && unid === 'emb' && Math.round(q) !== q) {
+    const fech = `${nomeEmb(atual, 2)} fechad${/caixa|garrafa|lata|unidade/i.test(atual.t) ? 'a' : 'o'}s`;
+    return err(mov === 'Entrada' ? `Entradas são lançadas em ${fech}: use número inteiro.` : `Em ${fech} use número inteiro.${opPeso ? ` Para quantidade quebrada, escolha "${atual.su}".` : ''}`);
+  }
   if (mov !== 'Contagem' && q <= 0) return err('A quantidade precisa ser maior que zero.');
   if (mov === 'Saída' && !banc) return err('Escolha a bancada.');
   const agora = new Date(); const dia = $('fData').value || hojeISO();
