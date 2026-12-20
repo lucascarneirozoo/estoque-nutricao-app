@@ -1,0 +1,18 @@
+# Site estático: não há etapa de build. O Netlify publica a pasta raiz como está.
+[build]
+  publish = "."
+  command = ""
+
+# Arquivos que precisam ser verificados a cada abertura, para o celular receber versões novas.
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Cache-Control = "no-cache"
+[[headers]]
+  for = "/produtos.js"
+  [headers.values]
+    Cache-Control = "no-cache"

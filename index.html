@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Estoque · Nutrição Animal</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#30582F">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Estoque">
+<style>
+:root{--verde:#30582F;--oliva:#767E45;--oliva-cl:#EEF0E1;--fundo:#F6F7F2;--tinta:#1E2A1D;--cinza:#6B7066;--linha:#DADDD0;--erro:#B3261E;--ok:#2E7D32;--ambar:#FFE699}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--fundo);color:var(--tinta);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-tap-highlight-color:transparent;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--oliva);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+
+<style>
+header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:3px solid var(--oliva);padding:calc(env(safe-area-inset-top) + 8px) 14px 8px;display:flex;align-items:center;gap:10px}
+header img{height:34px}
+header .tit{flex:1;font-weight:700;color:var(--verde);line-height:1.1}
+header .tit small{display:block;font-weight:500;color:var(--oliva);font-size:12px}
+.pill{font-size:12px;font-weight:700;border-radius:99px;padding:4px 10px;white-space:nowrap}
+.pill.on{background:#DCEFD9;color:var(--ok)}
+.pill.off{background:#F3E3C3;color:#7A5200}
+</style>
+<header>
+  <img src="logo.png" alt="Zoo São Paulo">
+  <div class="tit">Estoque<small>Nutrição Animal</small></div>
+  <span id="rede" class="pill on">Online</span>
+</header>
+
+<style>
+main{padding:14px 14px calc(env(safe-area-inset-bottom) + 90px);max-width:640px;margin:0 auto}
+h2{font-size:20px;margin:6px 0 12px;color:var(--verde)}
+.card{background:#fff;border:1px solid var(--linha);border-radius:14px;padding:14px;margin-bottom:12px}
+.big{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:64px;border:0;border-radius:14px;background:var(--verde);color:#fff;font-size:19px;font-weight:700;margin-bottom:10px}
+.big.sec{background:#fff;color:var(--verde);border:2px solid var(--verde)}
+.big svg{width:26px;height:26px}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--linha);background:#fff;font-weight:600}
+.btn.pri{background:var(--verde);border-color:var(--verde);color:#fff}
+.btn.perigo{color:var(--erro);border-color:#E7C2BF}
+.muted{color:var(--cinza);font-size:14px}
+.aviso{background:#FFF4D6;border:1px solid #F0D58C;border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:12px}
+.aviso.erro{background:#FBE7E5;border-color:#EBB9B4}
+</style>
+<main>
+
+<!-- ============ LANÇAR ============ -->
+<section id="v-lancar">
+  <div id="setupAviso" class="aviso hidden">Primeiro uso: toque em <b>Ajustes</b> e dê um nome a este celular.</div>
+
+  <div id="inicio">
+    <button class="big" id="bScan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M7 12h10"/></svg>Escanear etiqueta</button>
+    <button class="big sec" id="bBusca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Buscar produto na lista</button>
+    <label class="big sec" style="cursor:pointer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="12" cy="13" r="4"/><path d="M8 6l2-2h4l2 2"/></svg>Foto da etiqueta<input id="fFoto" type="file" accept="image/*" capture="environment" class="hidden"></label>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px">
+        <b>Hoje neste celular</b><span class="muted" id="hojeN"></span>
+      </div>
+      <div id="hojeLista" class="muted" style="margin-top:6px">Nenhum lançamento ainda.</div>
+    </div>
+  </div>
+
+  <style>
+  #scanBox{position:relative;border-radius:16px;overflow:hidden;background:#000;aspect-ratio:3/4;max-height:62vh;margin:0 auto 10px}
+  #scanBox video{width:100%;height:100%;object-fit:cover;display:block}
+  #scanBox .mira{position:absolute;inset:18% 14%;border:3px solid rgba(255,255,255,.9);border-radius:18px;box-shadow:0 0 0 999px rgba(0,0,0,.35)}
+  #scanMsg{position:absolute;left:0;right:0;bottom:10px;text-align:center;color:#fff;font-weight:600;text-shadow:0 1px 3px #000}
+  .linha-bts{display:flex;gap:8px;flex-wrap:wrap}
+  .linha-bts .btn{flex:1}
+  </style>
+  <div id="scan" class="hidden">
+    <div id="scanBox"><video id="video" playsinline muted></video><div class="mira"></div><div id="scanMsg">Aponte para o QR da etiqueta</div></div>
+    <div class="linha-bts"><button class="btn" id="bLanterna">Lanterna</button><button class="btn" id="bCancelaScan">Cancelar</button></div>
+  </div>
+
+  <style>
+  #busca input{width:100%;min-height:48px;border:1px solid var(--linha);border-radius:12px;padding:0 14px;font-size:17px;background:#fff}
+  #lista{margin-top:10px;max-height:60vh;overflow:auto;border-radius:12px;background:#fff;border:1px solid var(--linha)}
+  #lista button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--linha);background:#fff;padding:12px 14px;min-height:52px}
+  #lista button small{display:block;color:var(--cinza)}
+  </style>
+  <div id="busca" class="hidden">
+    <input id="qBusca" type="search" placeholder="Digite parte do nome ou o código" autocomplete="off">
+    <div id="lista"></div>
+    <button class="btn" style="margin-top:10px;width:100%" id="bCancelaBusca">Voltar</button>
+  </div>
+
+  <style>
+  #form .prod{font-size:21px;font-weight:800;color:var(--verde);line-height:1.2}
+  .chip{display:inline-block;background:var(--oliva-cl);color:var(--oliva);font-weight:700;border-radius:8px;padding:3px 10px;font-size:14px;margin-top:6px}
+  .rot{font-weight:700;margin:14px 0 6px;font-size:15px}
+  .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .seg.c5{grid-template-columns:repeat(auto-fit,minmax(100px,1fr))}
+  .seg button{min-height:52px;border-radius:12px;border:2px solid var(--linha);background:#fff;font-weight:700;padding:4px}
+  .seg button[aria-pressed=true]{border-color:var(--verde);background:var(--verde);color:#fff}
+  .qtd{display:grid;grid-template-columns:64px minmax(0,1fr) 64px;gap:8px}
+  .qtd button{min-height:60px;border-radius:12px;border:2px solid var(--linha);background:#fff;font-size:28px;font-weight:700}
+  .qtd input{min-height:60px;border-radius:12px;border:2px solid var(--verde);text-align:center;font-size:28px;font-weight:800;width:100%;background:#fff}
+  #fNF,#fData{width:100%;min-height:48px;border-radius:12px;border:1px solid var(--linha);padding:0 12px;font-size:16px;background:#fff}
+  #erroForm{color:var(--erro);font-weight:700;margin-top:10px}
+  </style>
+  <div id="form" class="hidden">
+    <div class="card">
+      <div class="prod" id="fProd"></div>
+      <span class="chip" id="fUn"></span>
+      <div class="muted" id="fCod" style="margin-top:4px"></div>
+    </div>
+    <div class="rot">Movimento</div>
+    <div class="seg" id="segMov">
+      <button data-v="Saída" aria-pressed="true">Saída</button>
+      <button data-v="Entrada" aria-pressed="false">Entrada</button>
+      <button data-v="Contagem" aria-pressed="false">Contagem</button>
+    </div>
+    <div id="blBanc"><div class="rot">Bancada</div><div class="seg c5" id="segBanc"></div></div>
+    <div id="blNF" class="hidden"><div class="rot">Nota fiscal <span class="muted">(opcional)</span></div><input id="fNF" inputmode="numeric" autocomplete="off"></div>
+    <div id="avisoCont" class="aviso hidden" style="margin-top:12px"></div>
+    <div class="rot" id="rotQtd">Quantidade</div>
+    <div class="qtd"><button id="bMenos" aria-label="Diminuir">−</button><input id="fQtd" inputmode="decimal" autocomplete="off"><button id="bMais" aria-label="Aumentar">+</button></div>
+    <div class="rot">Quem está lançando</div>
+    <div class="seg c5" id="segQuem"></div>
+    <details style="margin-top:12px"><summary class="muted">Lançamento de outro dia</summary><input id="fData" type="date" style="margin-top:8px"></details>
+    <div id="erroForm"></div>
+    <div class="linha-bts" style="margin-top:14px"><button class="btn" id="bCancelaForm">Cancelar</button><button class="btn pri" id="bSalvar" style="flex:2;min-height:56px;font-size:18px">Salvar</button></div>
+  </div>
+</section>
+
+<!-- ============ HISTÓRICO ============ -->
+<style>
+.reg{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;padding:10px 0;border-bottom:1px solid var(--linha)}
+.reg:last-child{border-bottom:0}
+.reg b{display:block}
+.tag{font-size:12px;font-weight:700;border-radius:6px;padding:2px 7px;margin-right:4px}
+.tag.S{background:#F8DDD6;color:#8A2E1C}.tag.E{background:#DCEFD9;color:#1E5E22}.tag.C{background:#DDE7F5;color:#1F4E78}
+.tag.x{background:#EEE;color:#555}
+.dia{font-weight:800;color:var(--oliva);margin:16px 0 4px}
+.del{border:0;background:none;color:var(--erro);font-weight:700;min-height:44px;padding:0 6px}
+</style>
+<section id="v-hist" class="hidden">
+  <h2>Histórico deste celular</h2>
+  <div class="seg" id="segFiltro" style="margin-bottom:10px">
+    <button data-v="pend" aria-pressed="true">Não exportados</button>
+    <button data-v="todos" aria-pressed="false">Todos</button>
+    <button data-v="hoje" aria-pressed="false">Hoje</button>
+  </div>
+  <div class="card" id="histLista"></div>
+</section>
+
+<!-- ============ EXPORTAR ============ -->
+<style>
+.num{font-size:44px;font-weight:800;color:var(--verde);line-height:1}
+#prev{width:100%;height:120px;font:12px/1.4 ui-monospace,monospace;border:1px solid var(--linha);border-radius:10px;padding:8px;background:#fafafa}
+</style>
+<section id="v-exp" class="hidden">
+  <h2>Exportar para a planilha</h2>
+  <div class="card">
+    <div class="num" id="expN">0</div>
+    <div class="muted">lançamentos ainda não exportados</div>
+  </div>
+  <div class="aviso">Na planilha, aba <b>APP</b>: clique na <b>primeira célula vazia da coluna A</b> e cole. Repetir o mesmo lote não duplica nada.</div>
+  <button class="big" id="bCopiar">Copiar para colar na planilha</button>
+  <button class="big sec" id="bCompart">Enviar por WhatsApp / e-mail</button>
+  <button class="big sec" id="bBaixar">Baixar arquivo</button>
+  <details class="card"><summary><b>Ver o texto que será exportado</b></summary><textarea id="prev" readonly></textarea></details>
+  <details class="card"><summary><b>Exportar de novo</b></summary>
+    <p class="muted">Se perdeu um lote, dá para exportar de novo os lançamentos já enviados. A planilha ignora os repetidos.</p>
+    <div class="linha-bts"><button class="btn" id="bReexpDia">Hoje</button><button class="btn" id="bReexpTudo">Tudo</button></div>
+  </details>
+</section>
+
+<!-- ============ AJUSTES ============ -->
+<style>
+.campo{display:block;margin-bottom:12px}
+.campo span{display:block;font-weight:700;margin-bottom:4px}
+.campo input,.campo textarea{width:100%;min-height:48px;border:1px solid var(--linha);border-radius:12px;padding:10px 12px;font-size:16px;background:#fff}
+</style>
+<section id="v-aj" class="hidden">
+  <h2>Ajustes</h2>
+  <div class="card">
+    <label class="campo"><span>Nome deste celular</span><input id="aDev" placeholder="Ex.: Celular do estoque" autocomplete="off"></label>
+    <label class="campo"><span>Equipe (um nome por linha)</span><textarea id="aNomes" rows="5"></textarea></label>
+    <button class="btn pri" id="bSalvarAj">Salvar ajustes</button>
+    <span class="muted" id="ajOk"></span>
+  </div>
+  <div class="card" id="cInstalar">
+    <b>Instalar no celular</b>
+    <p class="muted" id="instTxt">Android (Chrome): menu ⋮ ▸ <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.<br>iPhone (Safari): botão Compartilhar ▸ <b>Adicionar à Tela de Início</b>.<br>Depois de instalado, o app abre e funciona mesmo sem internet.</p>
+    <button class="btn pri hidden" id="bInstalar">Instalar app</button>
+  </div>
+  <div class="card">
+    <b>Sobre</b>
+    <p class="muted" id="sobre"></p>
+    <button class="btn hidden" id="bAtualizar">Atualizar para a nova versão</button>
+  </div>
+</section>
+</main>
+
+<style>
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#fff;border-top:1px solid var(--linha);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom)}
+nav button{border:0;background:none;min-height:62px;font-size:13px;font-weight:700;color:var(--cinza);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;position:relative}
+nav button[aria-current=page]{color:var(--verde)}
+nav svg{width:24px;height:24px}
+nav .badge{position:absolute;top:6px;left:calc(50% + 6px);background:var(--erro);color:#fff;border-radius:99px;font-size:11px;padding:1px 6px}
+#toast{position:fixed;left:14px;right:14px;bottom:calc(env(safe-area-inset-bottom) + 76px);z-index:9;background:var(--tinta);color:#fff;border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:10px;max-width:612px;margin:0 auto;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+#toast span{flex:1}
+#toast button{background:none;border:0;color:#CFE6B8;font-weight:800;min-height:40px}
+#dlg{position:fixed;inset:0;z-index:10;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:20px}
+#dlg .card{max-width:420px;width:100%}
+</style>
+<nav>
+  <button data-v="lancar" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>Lançar</button>
+  <button data-v="hist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Histórico</button>
+  <button data-v="exp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M7 8l5-5 5 5M5 21h14"/></svg>Exportar<span class="badge hidden" id="badge"></span></button>
+  <button data-v="aj"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Ajustes</button>
+</nav>
+<div id="toast" class="hidden" role="status"><span id="toastTxt"></span><button id="toastBtn"></button></div>
+<div id="dlg" class="hidden"><div class="card"><p id="dlgTxt" style="margin-top:0"></p><div class="linha-bts"><button class="btn" id="dlgNao">Cancelar</button><button class="btn pri" id="dlgSim">Confirmar</button></div></div></div>
+
+<script src="produtos.js"></script>
+<script src="jsQR.js"></script>
+<script>
+{
+// ---------------------------------------------------------------- dados
+const CHAVE = 'estoqueNutricao.v1';
+const PARAM_PRODUTO = 'r9b42fa5d7cac4fa08dc9a4ca83179f62';   // campo "Produto" do link do Forms
+const BANCADAS = ['Carne', 'Herbívoros', 'Aves', 'Primatas', 'Biotério'];
+const EQUIPE_PADRAO = ['Lucas', 'Claudio', 'Rafaela', 'Fernanda'];
+const APP_VERSAO = '1.1';
+const PRODS = (window.PRODUTOS || []);
+const $ = id => document.getElementById(id);
+const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/\s+/g, ' ').trim();
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2, '0');
+const hojeISO = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+const idxNome = new Map(PRODS.map(p => [norm(p.n), p]));
+const idxCod = new Map(PRODS.map(p => [String(p.c).trim(), p]));
+
+let st = { dev: '', devId: '', seq: 0, nomes: EQUIPE_PADRAO.slice(), quem: '', regs: [] };
+function carregar() {
+  try { const s = JSON.parse(localStorage.getItem(CHAVE) || 'null'); if (s && Array.isArray(s.regs)) st = Object.assign(st, s); } catch (e) {}
+  if (!st.devId) { st.devId = Math.random().toString(36).slice(2, 6).toUpperCase(); salvar(); }
+}
+function salvar() {
+  try { localStorage.setItem(CHAVE, JSON.stringify(st)); return true; }
+  catch (e) { aviso('Não foi possível guardar no celular. Exporte os lançamentos agora.'); return false; }
+}
+carregar();
+try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
+
+// ---------------------------------------------------------------- navegação
+const VIEWS = { lancar: 'v-lancar', hist: 'v-hist', exp: 'v-exp', aj: 'v-aj' };
+function ir(v) {
+  pararCamera();
+  for (const [k, id] of Object.entries(VIEWS)) $(id).classList.toggle('hidden', k !== v);
+  document.querySelectorAll('nav button').forEach(b => { if (b.dataset.v === v) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  if (v === 'lancar') mostrar('inicio');
+  if (v === 'hist') desenharHist();
+  if (v === 'exp') desenharExp();
+  if (v === 'aj') desenharAj();
+  scrollTo(0, 0);
+}
+document.querySelectorAll('nav button').forEach(b => b.addEventListener('click', () => ir(b.dataset.v)));
+function mostrar(parte) { for (const p of ['inicio', 'scan', 'busca', 'form']) $(p).classList.toggle('hidden', p !== parte); }
+
+// ---------------------------------------------------------------- rede e avisos
+function rede() { const on = navigator.onLine; $('rede').textContent = on ? 'Online' : 'Sem internet'; $('rede').className = 'pill ' + (on ? 'on' : 'off'); }
+addEventListener('online', rede); addEventListener('offline', rede); rede();
+let tToast;
+function aviso(txt, botao, acao) {
+  $('toastTxt').textContent = txt; $('toastBtn').textContent = botao || ''; $('toastBtn').classList.toggle('hidden', !botao);
+  $('toastBtn').onclick = () => { $('toast').classList.add('hidden'); acao && acao(); };
+  $('toast').classList.remove('hidden'); clearTimeout(tToast); tToast = setTimeout(() => $('toast').classList.add('hidden'), botao ? 6000 : 3000);
+}
+function confirmar(txt) {
+  return new Promise(res => {
+    $('dlgTxt').textContent = txt; $('dlg').classList.remove('hidden');
+    $('dlgSim').onclick = () => { $('dlg').classList.add('hidden'); res(true); };
+    $('dlgNao').onclick = () => { $('dlg').classList.add('hidden'); res(false); };
+  });
+}
+function vibrar() { try { navigator.vibrate && navigator.vibrate(80); } catch (e) {} }
+
+// ---------------------------------------------------------------- identificar produto
+function produtoDoTexto(txt) {
+  txt = String(txt || '').trim();
+  let nome = null;
+  try { const u = new URL(txt); nome = u.searchParams.get(PARAM_PRODUTO); } catch (e) {}
+  if (nome) { const p = idxNome.get(norm(nome)); return p ? { p } : { naoAchou: nome }; }
+  const p = idxNome.get(norm(txt)) || idxCod.get(txt);
+  return p ? { p } : { naoAchou: txt.slice(0, 80) };
+}
+function resultadoLeitura(txt) {
+  const r = produtoDoTexto(txt);
+  if (r.p) { vibrar(); abrirForm(r.p); return; }
+  abrirBusca(r.naoAchou && !/^https?:/i.test(r.naoAchou) ? r.naoAchou : '');
+  aviso('Etiqueta não reconhecida. Escolha o produto na lista.');
+}
+
+// ---------------------------------------------------------------- câmera
+let stream = null, loop = null, detector = null, lanterna = false;
+async function iniciarScan() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { aviso('Câmera indisponível aqui. Use "Foto da etiqueta".'); return; }
+  mostrar('scan'); $('scanMsg').textContent = 'Abrindo a câmera…';
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+  } catch (e) { mostrar('inicio'); aviso('Sem permissão para a câmera. Libere nas configurações do navegador ou use "Foto da etiqueta".'); return; }
+  const v = $('video'); v.srcObject = stream; await v.play().catch(() => {});
+  $('scanMsg').textContent = 'Aponte para o QR da etiqueta';
+  const trk = stream.getVideoTracks()[0];
+  const cap = trk.getCapabilities ? trk.getCapabilities() : {};
+  $('bLanterna').classList.toggle('hidden', !cap.torch);
+  detector = null;
+  try { if ('BarcodeDetector' in window) { const f = await BarcodeDetector.getSupportedFormats(); if (f.includes('qr_code')) detector = new BarcodeDetector({ formats: ['qr_code'] }); } } catch (e) { detector = null; }
+  const cv = document.createElement('canvas'), cx = cv.getContext('2d', { willReadFrequently: true });
+  const passo = async () => {
+    if (!stream) return;
+    if (v.readyState >= 2 && v.videoWidth) {
+      try {
+        let txt = null;
+        if (detector) { const r = await detector.detect(v); if (r && r[0]) txt = r[0].rawValue; }
+        else {
+          const w = Math.min(720, v.videoWidth), h = Math.round(v.videoHeight * w / v.videoWidth);
+          cv.width = w; cv.height = h; cx.drawImage(v, 0, 0, w, h);
+          const img = cx.getImageData(0, 0, w, h); const r = jsQR(img.data, w, h, { inversionAttempts: 'dontInvert' });
+          if (r) txt = r.data;
+        }
+        if (txt) { pararCamera(); resultadoLeitura(txt); return; }
+      } catch (e) { detector = null; }
+    }
+    loop = setTimeout(passo, 120);
+  };
+  passo();
+}
+function pararCamera() {
+  clearTimeout(loop); loop = null; lanterna = false;
+  if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+  const v = $('video'); if (v) v.srcObject = null;
+}
+$('bScan').addEventListener('click', iniciarScan);
+$('bCancelaScan').addEventListener('click', () => { pararCamera(); mostrar('inicio'); });
+$('bLanterna').addEventListener('click', async () => {
+  try { lanterna = !lanterna; await stream.getVideoTracks()[0].applyConstraints({ advanced: [{ torch: lanterna }] }); } catch (e) { aviso('Lanterna indisponível.'); }
+});
+$('fFoto').addEventListener('change', async e => {
+  const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    const bmp = await createImageBitmap(f);
+    const esc2 = Math.min(1, 1400 / Math.max(bmp.width, bmp.height));
+    const w = Math.round(bmp.width * esc2), h = Math.round(bmp.height * esc2);
+    const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const cx = cv.getContext('2d'); cx.drawImage(bmp, 0, 0, w, h);
+    const r = jsQR(cx.getImageData(0, 0, w, h).data, w, h);
+    if (r) resultadoLeitura(r.data); else aviso('Não achei o QR na foto. Tente mais perto e com luz.');
+  } catch (err) { aviso('Não consegui ler a foto.'); }
+});
+
+// ---------------------------------------------------------------- busca
+function abrirBusca(q) { mostrar('busca'); $('qBusca').value = q || ''; filtrar(); setTimeout(() => $('qBusca').focus(), 50); }
+function filtrar() {
+  const q = norm($('qBusca').value); const termos = q.split(' ').filter(Boolean);
+  const res = PRODS.filter(p => { const t = norm(p.n + ' ' + p.c); return termos.every(x => t.includes(x)); }).slice(0, 80);
+  $('lista').innerHTML = res.length ? res.map(p => `<button data-c="${esc(p.c)}">${esc(p.n)}<small>${esc(p.u)} · ${esc(p.c)}</small></button>`).join('') : '<p class="muted" style="padding:12px">Nada encontrado.</p>';
+}
+$('qBusca').addEventListener('input', filtrar);
+$('lista').addEventListener('click', e => { const b = e.target.closest('button[data-c]'); if (b) abrirForm(idxCod.get(b.dataset.c)); });
+$('bBusca').addEventListener('click', () => abrirBusca(''));
+$('bCancelaBusca').addEventListener('click', () => mostrar('inicio'));
+
+// ---------------------------------------------------------------- formulário
+let atual = null, mov = 'Saída', banc = '', quem = '';
+function segmento(id, itens, valor, onSel) {
+  const el = $(id);
+  el.innerHTML = itens.map(v => `<button type="button" data-v="${esc(v)}" aria-pressed="${v === valor}">${esc(v)}</button>`).join('');
+  el.onclick = e => { const b = e.target.closest('button'); if (!b) return; el.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); onSel(b.dataset.v); };
+}
+function abrirForm(p) {
+  if (!p) return;
+  atual = p; mostrar('form');
+  $('fProd').textContent = p.n; $('fUn').textContent = 'Contar em: ' + p.u; $('fCod').textContent = 'Código ' + p.c;
+  $('fQtd').value = ''; $('fNF').value = ''; $('fData').value = hojeISO(); $('erroForm').textContent = '';
+  $('fQtd').setAttribute('inputmode', p.g ? 'decimal' : 'numeric');
+  banc = ''; quem = st.quem && st.nomes.includes(st.quem) ? st.quem : '';
+  segmento('segBanc', BANCADAS, banc, v => { banc = v; });
+  segmento('segQuem', st.nomes, quem, v => { quem = v; });
+  definirMov(mov);
+  document.querySelectorAll('#segMov button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === mov));
+}
+function definirMov(v) {
+  mov = v;
+  $('blBanc').classList.toggle('hidden', v !== 'Saída');
+  $('blNF').classList.toggle('hidden', v !== 'Entrada');
+  $('rotQtd').textContent = v === 'Contagem' ? 'Quantidade contada (só fechadas)' : 'Quantidade';
+  const ac = $('avisoCont'); ac.classList.add('hidden');
+  if (v === 'Contagem' && atual) {
+    const mes = ($('fData').value || hojeISO()).slice(0, 7);
+    const ja = st.regs.filter(r => r.mov === 'Contagem' && r.prod === atual.n && r.ts.slice(0, 7) === mes);
+    if (ja.length) { const u = ja[ja.length - 1]; ac.textContent = `Já contado neste mês neste celular: ${u.qtd} em ${u.ts.slice(8, 10)}/${u.ts.slice(5, 7)}. Uma nova contagem substitui a anterior.`; ac.classList.remove('hidden'); }
+  }
+}
+$('segMov').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; document.querySelectorAll('#segMov button').forEach(x => x.setAttribute('aria-pressed', x === b)); definirMov(b.dataset.v); });
+function lerQtd() { const s = $('fQtd').value.trim().replace(',', '.'); if (s === '' || !/^\d+(\.\d+)?$/.test(s)) return NaN; return parseFloat(s); }
+function mostrarQtd(n) { $('fQtd').value = String(Math.round(n * 1000) / 1000).replace('.', ','); }
+$('bMais').addEventListener('click', () => { const n = lerQtd(); mostrarQtd((isNaN(n) ? 0 : n) + 1); });
+$('bMenos').addEventListener('click', () => { const n = lerQtd(); mostrarQtd(Math.max(0, (isNaN(n) ? 0 : n) - 1)); });
+$('bCancelaForm').addEventListener('click', () => mostrar('inicio'));
+$('bSalvar').addEventListener('click', () => {
+  const err = m => { $('erroForm').textContent = m; };
+  const q = lerQtd();
+  if (!st.dev) return err('Antes, dê um nome a este celular em Ajustes.');
+  if (isNaN(q)) return err('Digite a quantidade (só números).');
+  if (!atual.g && Math.round(q) !== q) return err('Este produto é contado em embalagens fechadas: use número inteiro.');
+  if (mov !== 'Contagem' && q <= 0) return err('A quantidade precisa ser maior que zero.');
+  if (mov === 'Saída' && !banc) return err('Escolha a bancada.');
+  if (!quem) return err('Escolha quem está lançando.');
+  const agora = new Date(); const dia = $('fData').value || hojeISO();
+  const ts = `${dia} ${pad(agora.getHours())}:${pad(agora.getMinutes())}:${pad(agora.getSeconds())}`;
+  st.seq = (st.seq || 0) + 1;
+  const reg = { id: `APP-${st.devId}-${st.seq}`, ts, prod: atual.n, un: atual.u, cod: atual.c, qtd: q, mov, banc: mov === 'Saída' ? banc : '', nf: mov === 'Entrada' ? $('fNF').value.trim() : '', quem, exp: false };
+  st.regs.push(reg); st.quem = quem;
+  if (!salvar()) { st.regs.pop(); return; }
+  atualizarContadores(); mostrar('inicio'); desenharHoje();
+  aviso(`Salvo: ${reg.mov}${reg.banc ? ' – ' + reg.banc : ''} · ${fmtQ(q)} · ${atual.n}`, 'Desfazer', () => {
+    const i = st.regs.findIndex(r => r.id === reg.id); if (i >= 0 && !st.regs[i].exp) { st.regs.splice(i, 1); salvar(); atualizarContadores(); desenharHoje(); aviso('Lançamento desfeito.'); }
+  });
+});
+const fmtQ = q => String(q).replace('.', ',');
+
+// ---------------------------------------------------------------- listas
+function linhaReg(r, apagavel) {
+  const cls = r.mov === 'Saída' ? 'S' : r.mov === 'Entrada' ? 'E' : 'C';
+  return `<div class="reg"><div><span class="tag ${cls}">${esc(r.mov)}${r.banc ? ' · ' + esc(r.banc) : ''}</span>${r.exp ? '<span class="tag x">exportado</span>' : ''}
+    <b>${esc(r.prod)}</b><span class="muted">${esc(fmtQ(r.qtd))} · ${esc(r.un)} · ${esc(r.ts.slice(11, 16))} · ${esc(r.quem)}${r.nf ? ' · NF ' + esc(r.nf) : ''}</span></div>
+    ${apagavel && !r.exp ? `<button class="del" data-id="${esc(r.id)}">Apagar</button>` : '<span></span>'}</div>`;
+}
+function desenharHoje() {
+  const h = hojeISO(); const l = st.regs.filter(r => r.ts.slice(0, 10) === h).slice(-8).reverse();
+  $('hojeN').textContent = st.regs.filter(r => r.ts.slice(0, 10) === h).length + ' lançamento(s)';
+  $('hojeLista').innerHTML = l.length ? l.map(r => linhaReg(r, false)).join('') : 'Nenhum lançamento ainda.';
+  $('setupAviso').classList.toggle('hidden', !!st.dev);
+}
+let filtro = 'pend';
+$('segFiltro').onclick = e => { const b = e.target.closest('button'); if (!b) return; $('segFiltro').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); filtro = b.dataset.v; desenharHist(); };
+function desenharHist() {
+  const h = hojeISO();
+  let l = st.regs.slice().reverse();
+  if (filtro === 'pend') l = l.filter(r => !r.exp); else if (filtro === 'hoje') l = l.filter(r => r.ts.slice(0, 10) === h);
+  if (!l.length) { $('histLista').innerHTML = '<span class="muted">Nada para mostrar.</span>'; return; }
+  let html = '', dia = '';
+  for (const r of l.slice(0, 400)) {
+    const d = r.ts.slice(0, 10);
+    if (d !== dia) { dia = d; html += `<div class="dia">${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(0, 4)}</div>`; }
+    html += linhaReg(r, true);
+  }
+  $('histLista').innerHTML = html;
+}
+$('histLista').addEventListener('click', async e => {
+  const b = e.target.closest('.del'); if (!b) return;
+  const r = st.regs.find(x => x.id === b.dataset.id); if (!r) return;
+  if (!(await confirmar(`Apagar ${r.mov} de ${fmtQ(r.qtd)} · ${r.prod}?`))) return;
+  st.regs = st.regs.filter(x => x.id !== r.id); salvar(); desenharHist(); atualizarContadores(); desenharHoje();
+});
+
+// ---------------------------------------------------------------- exportar
+// Formato de exportação: uma linha por lançamento, campos separados por ";" (a planilha separa sozinha).
+// A primeira linha começa com "#" e é só identificação (a planilha ignora).
+const limpa = s => String(s ?? '').replace(/[\t\r\n;]+/g, ' ').trim();
+function linhasTSV(regs) {
+  if (!regs.length) return '';
+  const d = new Date();
+  const cab = `# Estoque Nutrição | ${limpa(st.dev)} | ${regs.length} lançamento(s) | exportado em ${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())} | colar na aba APP da planilha`;
+  return cab + '\n' + regs.map(r => [r.id, r.ts, r.ts, '', st.dev, r.prod, r.un, fmtQ(r.qtd), r.quem, r.mov === 'Saída' ? 'Saída – ' + r.banc : r.mov, r.nf].map(limpa).join(';')).join('\n');
+}
+function pendentes() { return st.regs.filter(r => !r.exp); }
+function desenharExp() { const p = pendentes(); $('expN').textContent = p.length; $('prev').value = linhasTSV(p); }
+function marcar(regs) { const ids = new Set(regs.map(r => r.id)); const t = new Date().toISOString(); st.regs.forEach(r => { if (ids.has(r.id)) { r.exp = true; r.expEm = t; } }); salvar(); atualizarContadores(); desenharExp(); }
+async function copiar(txt) {
+  try { await navigator.clipboard.writeText(txt); return true; } catch (e) {}
+  try { const ta = $('prev'); ta.value = txt; ta.closest('details').open = true; ta.select(); return document.execCommand('copy'); } catch (e) { return false; }
+}
+async function exportar(regs, como) {
+  if (!regs.length) { aviso('Nada novo para exportar.'); return; }
+  const txt = linhasTSV(regs);
+  let ok = false;
+  if (como === 'copiar') { ok = await copiar(txt); aviso(ok ? `${regs.length} lançamento(s) copiado(s). Cole na aba APP.` : 'Não consegui copiar. Selecione o texto em "Ver o texto" e copie.'); }
+  if (como === 'compart') {
+    if (navigator.share) { try { await navigator.share({ title: 'Estoque – lançamentos', text: txt }); ok = true; } catch (e) { ok = false; } }
+    else aviso('Envio não disponível neste celular. Use Copiar ou Baixar.');
+  }
+  if (como === 'baixar') {
+    try {
+      const blob = new Blob(['\ufeff' + txt], { type: 'text/csv;charset=utf-8' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `estoque-${st.dev.replace(/\W+/g, '_')}-${hojeISO()}.csv`;
+      document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); ok = true;
+    } catch (e) { aviso('Não consegui baixar o arquivo.'); }
+  }
+  if (ok && regs.some(r => !r.exp)) marcar(regs);
+}
+$('bCopiar').addEventListener('click', () => exportar(pendentes(), 'copiar'));
+$('bCompart').addEventListener('click', () => exportar(pendentes(), 'compart'));
+$('bBaixar').addEventListener('click', () => exportar(pendentes(), 'baixar'));
+$('bReexpDia').addEventListener('click', () => { const h = hojeISO(); $('prev').value = linhasTSV(st.regs.filter(r => r.ts.slice(0, 10) === h)); exportar(st.regs.filter(r => r.ts.slice(0, 10) === h), 'copiar'); });
+$('bReexpTudo').addEventListener('click', () => { $('prev').value = linhasTSV(st.regs); exportar(st.regs, 'copiar'); });
+
+function atualizarContadores() { const n = pendentes().length; $('badge').textContent = n; $('badge').classList.toggle('hidden', !n); }
+
+// ---------------------------------------------------------------- ajustes
+function desenharAj() {
+  $('aDev').value = st.dev; $('aNomes').value = st.nomes.join('\n'); $('ajOk').textContent = '';
+  const n = st.regs.length;
+  $('sobre').innerHTML = `App versão ${APP_VERSAO} · cadastro de ${PRODS.length} produtos (${esc(window.PRODUTOS_VERSAO || '?')})<br>Código deste celular: <b>${esc(st.devId)}</b> · ${n} lançamento(s) guardado(s)`;
+}
+$('bSalvarAj').addEventListener('click', () => {
+  const dev = $('aDev').value.trim(); const nomes = $('aNomes').value.split('\n').map(s => s.trim()).filter(Boolean);
+  if (!dev) { $('ajOk').textContent = ' Dê um nome ao celular.'; return; }
+  if (!nomes.length) { $('ajOk').textContent = ' Coloque ao menos um nome na equipe.'; return; }
+  st.dev = dev; st.nomes = nomes; salvar(); $('ajOk').textContent = ' Salvo.'; desenharHoje();
+});
+let promptInstalar = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); promptInstalar = e; $('bInstalar').classList.remove('hidden'); });
+$('bInstalar').addEventListener('click', async () => { if (!promptInstalar) return; promptInstalar.prompt(); await promptInstalar.userChoice.catch(() => {}); promptInstalar = null; $('bInstalar').classList.add('hidden'); });
+if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) $('instTxt').textContent = 'App instalado. Ele abre e funciona mesmo sem internet.';
+
+// ---------------------------------------------------------------- funcionamento offline (service worker)
+if ('serviceWorker' in navigator && window.isSecureContext) {
+  navigator.serviceWorker.register('sw.js').then(reg => {
+    const novo = w => { if (!w) return; w.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller) { $('bAtualizar').classList.remove('hidden'); aviso('Nova versão do app disponível.', 'Atualizar', () => w.postMessage('atualizar')); } }); };
+    if (reg.waiting && navigator.serviceWorker.controller) { $('bAtualizar').classList.remove('hidden'); $('bAtualizar').onclick = () => reg.waiting.postMessage('atualizar'); }
+    reg.addEventListener('updatefound', () => novo(reg.installing));
+    $('bAtualizar').onclick = () => { (reg.waiting || reg.installing) && (reg.waiting || reg.installing).postMessage('atualizar'); };
+  }).catch(() => {});
+  let recarregou = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (recarregou) return; recarregou = true; location.reload(); });
+}
+
+atualizarContadores(); desenharHoje();
+if (!st.dev) setTimeout(() => ir('aj'), 300);
+}
+</script>
+</body>
+</html>
