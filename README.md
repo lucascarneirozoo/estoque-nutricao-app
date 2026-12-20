@@ -10,6 +10,7 @@ Publicado em: https://lucascarneirozoo.github.io/estoque-nutricao-app/ (GitHub P
 | `index.html` | O app (telas, leitura do QR, lançamentos, exportação) |
 | `produtos.js` | Cadastro de produtos, gerado da planilha. Atualizar quando o cadastro mudar |
 | `sw.js` | Service worker: guarda o app no celular para abrir offline. **Mudar `VERSAO` a cada atualização** |
+| `msal-browser.min.js` | Biblioteca de login da Microsoft (MSAL 3.28.1, licença MIT) |
 | `jsQR.js` | Biblioteca de leitura de QR (jsQR 1.4.0, licença Apache-2.0) |
 | `manifest.webmanifest`, `icon-*.png`, `logo.png` | Instalação na tela inicial e identidade visual |
 | `netlify.toml` | Configuração antiga do Netlify (não usada pelo GitHub Pages) |
@@ -19,6 +20,9 @@ Publicado em: https://lucascarneirozoo.github.io/estoque-nutricao-app/ (GitHub P
 1. Alterar os arquivos (ex.: novo `produtos.js`) e aumentar `VERSAO` em `sw.js` e `APP_VERSAO` em `index.html`.
 2. Enviar para a branch `main`. O GitHub Pages publica sozinho em cerca de 1 minuto.
 3. Nos celulares, abrir o app com internet e tocar em **Atualizar** quando aparecer o aviso.
+
+## Envio automático (OneDrive)
+O app entra com a conta Microsoft (registro no Entra: `08079724-bb68-4a8b-8cf7-5fa77964af9a`, contas organizacionais e pessoais, permissão delegada `Files.ReadWrite.All`) e grava um arquivo `.csv` por envio na subpasta **Lancamentos app** da pasta compartilhada (`PASTA_LINK` em `index.html`). A planilha lê essa subpasta pelo Power Query (Dados ▸ Atualizar tudo). Para migrar para o OneDrive do Zoo, troque `PASTA_LINK` e o caminho da consulta na planilha.
 
 ## Formato de exportação
 Primeira linha começando com `#` (identificação). Depois, uma linha por lançamento, campos separados por `;`:

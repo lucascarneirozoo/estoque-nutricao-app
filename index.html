@@ -73,6 +73,7 @@ h2{font-size:20px;margin:6px 0 12px;color:var(--verde)}
       <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px">
         <b>Hoje neste celular</b><span class="muted" id="hojeN"></span>
       </div>
+      <div id="syncMini" class="muted" style="margin-top:2px"></div>
       <div id="hojeLista" class="muted" style="margin-top:6px">Nenhum lançamento ainda.</div>
     </div>
   </div>
@@ -168,16 +169,22 @@ h2{font-size:20px;margin:6px 0 12px;color:var(--verde)}
 #prev{width:100%;height:120px;font:12px/1.4 ui-monospace,monospace;border:1px solid var(--linha);border-radius:10px;padding:8px;background:#fafafa}
 </style>
 <section id="v-exp" class="hidden">
-  <h2>Exportar para a planilha</h2>
+  <h2>Enviar para a planilha</h2>
   <div class="card">
     <div class="num" id="expN">0</div>
-    <div class="muted">lançamentos ainda não exportados</div>
+    <div class="muted">lançamentos aguardando envio</div>
+    <div id="syncTxt" style="margin-top:8px;font-weight:600"></div>
   </div>
-  <div class="aviso">Na planilha, aba <b>APP</b>: clique na <b>primeira célula vazia da coluna A</b> e cole. Repetir o mesmo lote não duplica nada.</div>
-  <button class="big" id="bCopiar">Copiar para colar na planilha</button>
-  <button class="big sec" id="bCompart">Enviar por WhatsApp / e-mail</button>
-  <button class="big sec" id="bBaixar">Baixar arquivo</button>
-  <details class="card"><summary><b>Ver o texto que será exportado</b></summary><textarea id="prev" readonly></textarea></details>
+  <button class="big" id="bEnviar">Enviar agora para o OneDrive</button>
+  <button class="big sec hidden" id="bEntrar2">Entrar com conta Microsoft</button>
+  <p class="muted">Com internet, o app envia sozinho a cada lançamento. Este botão é só para forçar o envio.</p>
+  <details class="card"><summary><b>Sem conta ou com problema no envio?</b></summary>
+    <p class="muted">Gere o arquivo e salve na pasta <b>Lancamentos app</b> do OneDrive (pelo app do OneDrive) ou mande para o responsável.</p>
+    <div class="linha-bts"><button class="btn" id="bCompart">Compartilhar arquivo</button><button class="btn" id="bBaixar">Baixar arquivo</button></div>
+    <p class="muted" style="margin-top:12px">Modo antigo (colar texto na aba APP):</p>
+    <button class="btn" id="bCopiar">Copiar texto</button>
+    <textarea id="prev" readonly style="margin-top:8px"></textarea>
+  </details>
   <details class="card"><summary><b>Exportar de novo</b></summary>
     <p class="muted">Se perdeu um lote, dá para exportar de novo os lançamentos já enviados. A planilha ignora os repetidos.</p>
     <div class="linha-bts"><button class="btn" id="bReexpDia">Hoje</button><button class="btn" id="bReexpTudo">Tudo</button></div>
@@ -197,6 +204,11 @@ h2{font-size:20px;margin:6px 0 12px;color:var(--verde)}
     <label class="campo"><span>Equipe (um nome por linha)</span><textarea id="aNomes" rows="5"></textarea></label>
     <button class="btn pri" id="bSalvarAj">Salvar ajustes</button>
     <span class="muted" id="ajOk"></span>
+  </div>
+  <div class="card">
+    <b>Conta Microsoft (envio para o OneDrive)</b>
+    <p class="muted" id="contaTxt">Não conectado.</p>
+    <div class="linha-bts"><button class="btn pri" id="bEntrar">Entrar</button><button class="btn hidden" id="bSair">Sair</button></div>
   </div>
   <div class="card" id="cInstalar">
     <b>Instalar no celular</b>
@@ -229,6 +241,7 @@ nav .badge{position:absolute;top:6px;left:calc(50% + 6px);background:var(--erro)
 
 <script src="produtos.js"></script>
 <script src="jsQR.js"></script>
+<script src="msal-browser.min.js"></script>
 <script>
 {
 // ---------------------------------------------------------------- dados
@@ -236,7 +249,7 @@ const CHAVE = 'estoqueNutricao.v1';
 const PARAM_PRODUTO = 'r9b42fa5d7cac4fa08dc9a4ca83179f62';   // campo "Produto" do link do Forms
 const BANCADAS = ['Carne', 'Herbívoros', 'Aves', 'Primatas', 'Biotério'];
 const EQUIPE_PADRAO = ['Lucas', 'Claudio', 'Rafaela', 'Fernanda'];
-const APP_VERSAO = '1.2';
+const APP_VERSAO = '2.0';
 const PRODS = (window.PRODUTOS || []);
 const $ = id => document.getElementById(id);
 const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/\s+/g, ' ').trim();
@@ -428,7 +441,7 @@ $('bSalvar').addEventListener('click', () => {
   const reg = { id: `APP-${st.devId}-${st.seq}`, ts, prod: atual.n, un: atual.u, cod: atual.c, qtd: q, mov, banc: mov === 'Saída' ? banc : '', nf: mov === 'Entrada' ? $('fNF').value.trim() : '', quem, exp: false };
   st.regs.push(reg); st.quem = quem;
   if (!salvar()) { st.regs.pop(); return; }
-  atualizarContadores(); mostrar('inicio'); desenharHoje();
+  atualizarContadores(); mostrar('inicio'); desenharHoje(); setTimeout(enviarAuto, 800);
   aviso(`Salvo: ${reg.mov}${reg.banc ? ' – ' + reg.banc : ''} · ${fmtQ(q)} · ${atual.n}`, 'Desfazer', () => {
     const i = st.regs.findIndex(r => r.id === reg.id); if (i >= 0 && !st.regs[i].exp) { st.regs.splice(i, 1); salvar(); atualizarContadores(); desenharHoje(); aviso('Lançamento desfeito.'); }
   });
@@ -481,7 +494,13 @@ function linhasTSV(regs) {
   return cab + '\n' + regs.map(r => [r.id, r.ts, r.ts, '', st.dev, r.prod, r.un, fmtQ(r.qtd), r.quem, r.mov === 'Saída' ? 'Saída – ' + r.banc : r.mov, r.nf].map(limpa).join(';')).join('\n');
 }
 function pendentes() { return st.regs.filter(r => !r.exp); }
-function desenharExp() { const p = pendentes(); $('expN').textContent = p.length; $('prev').value = linhasTSV(p); }
+// Arquivo para a pasta do OneDrive: cabeçalho igual ao da planilha (aba APP), campos separados por ";".
+const CAB_CSV = ['Id', 'Hora de início', 'Hora de conclusão', 'Email', 'Nome', 'Produto', 'Contar em', 'Quantidade', 'Quem lançou', 'Movimento', 'Nota fiscal'];
+function csvArquivo(regs) {
+  return '\ufeff' + CAB_CSV.join(';') + '\r\n' + regs.map(r => [r.id, r.ts, r.ts, '', st.dev, r.prod, r.un, fmtQ(r.qtd), r.quem, r.mov === 'Saída' ? 'Saída – ' + r.banc : r.mov, r.nf].map(limpa).join(';')).join('\r\n') + '\r\n';
+}
+function nomeArquivo() { const d = new Date(); return `${st.devId}_${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}.csv`; }
+function desenharExp() { const p = pendentes(); $('expN').textContent = p.length; $('prev').value = linhasTSV(p); if (typeof desenharSync === 'function') desenharSync(); }
 function marcar(regs) { const ids = new Set(regs.map(r => r.id)); const t = new Date().toISOString(); st.regs.forEach(r => { if (ids.has(r.id)) { r.exp = true; r.expEm = t; } }); salvar(); atualizarContadores(); desenharExp(); }
 async function copiar(txt) {
   try { await navigator.clipboard.writeText(txt); return true; } catch (e) {}
@@ -493,13 +512,14 @@ async function exportar(regs, como) {
   let ok = false;
   if (como === 'copiar') { ok = await copiar(txt); aviso(ok ? `${regs.length} lançamento(s) copiado(s). Cole na aba APP.` : 'Não consegui copiar. Selecione o texto em "Ver o texto" e copie.'); }
   if (como === 'compart') {
-    if (navigator.share) { try { await navigator.share({ title: 'Estoque – lançamentos', text: txt }); ok = true; } catch (e) { ok = false; } }
-    else aviso('Envio não disponível neste celular. Use Copiar ou Baixar.');
+    const arq = new File([csvArquivo(regs)], nomeArquivo(), { type: 'text/csv' });
+    if (navigator.canShare && navigator.canShare({ files: [arq] })) { try { await navigator.share({ files: [arq], title: 'Estoque – lançamentos' }); ok = true; } catch (e) { ok = false; } }
+    else aviso('Compartilhar arquivo não está disponível neste celular. Use Baixar arquivo.');
   }
   if (como === 'baixar') {
     try {
-      const blob = new Blob(['\ufeff' + txt], { type: 'text/csv;charset=utf-8' });
-      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `estoque-${st.dev.replace(/\W+/g, '_')}-${hojeISO()}.csv`;
+      const blob = new Blob([csvArquivo(regs)], { type: 'text/csv;charset=utf-8' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nomeArquivo();
       document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); ok = true;
     } catch (e) { aviso('Não consegui baixar o arquivo.'); }
   }
@@ -541,6 +561,101 @@ if ('serviceWorker' in navigator && window.isSecureContext) {
   let recarregou = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (recarregou) return; recarregou = true; location.reload(); });
 }
+
+// ---------------------------------------------------------------- envio automático para o OneDrive
+const CLIENT_ID = '08079724-bb68-4a8b-8cf7-5fa77964af9a';
+const PASTA_LINK = 'https://1drv.ms/f/c/ba31e598bb7f2c19/IgCmqIlPVR-GRI2TUxSASnlIAZE391OoltMtqKeL_3xHAd4?e=kKVPvh';
+const SUBPASTA = 'Lancamentos app';
+const ESCOPOS = ['Files.ReadWrite.All'];
+const GRAPH = 'https://graph.microsoft.com/v1.0';
+let pca = null, conta = null, enviando = false, precisaEntrar = false;
+const redirect = location.origin + location.pathname.replace(/index\.html$/, '');
+
+async function iniciarConta() {
+  if (!window.msal || !window.isSecureContext) return;
+  try {
+    pca = new msal.PublicClientApplication({ auth: { clientId: CLIENT_ID, authority: 'https://login.microsoftonline.com/common', redirectUri: redirect, postLogoutRedirectUri: redirect, navigateToLoginRequestUrl: false }, cache: { cacheLocation: 'localStorage' } });
+    await pca.initialize();
+    const r = await pca.handleRedirectPromise();
+    if (r && r.account) { pca.setActiveAccount(r.account); aviso('Conta conectada. Enviando lançamentos…'); }
+    conta = pca.getActiveAccount() || pca.getAllAccounts()[0] || null;
+    if (conta) pca.setActiveAccount(conta);
+  } catch (e) { console.warn('login', e); }
+  desenharConta(); enviarAuto();
+}
+async function token() {
+  if (!pca || !conta) return null;
+  try { const r = await pca.acquireTokenSilent({ scopes: ESCOPOS, account: conta }); precisaEntrar = false; return r.accessToken; }
+  catch (e) { precisaEntrar = true; return null; }
+}
+function entrar() {
+  if (!pca) { aviso('Conecte-se à internet para entrar.'); return; }
+  pca.loginRedirect({ scopes: ESCOPOS, prompt: 'select_account' }).catch(() => aviso('Não consegui abrir o login.'));
+}
+function sair() { if (!pca || !conta) return; const c = conta; conta = null; st.od = null; salvar(); pca.logoutRedirect({ account: c }).catch(() => {}); }
+async function graph(tok, url, opt = {}) {
+  const r = await fetch(url.startsWith('http') ? url : GRAPH + url, Object.assign({}, opt, { headers: Object.assign({ Authorization: 'Bearer ' + tok }, opt.headers || {}) }));
+  if (!r.ok) { const t = await r.text().catch(() => ''); const e = new Error('Graph ' + r.status + ' ' + t.slice(0, 200)); e.status = r.status; throw e; }
+  return r.status === 204 ? null : r.json();
+}
+function idCompartilhamento(url) { return 'u!' + btoa(unescape(encodeURIComponent(url))).replace(/=+$/, '').replace(/\//g, '_').replace(/\+/g, '-'); }
+async function pasta(tok) {
+  if (st.od && st.od.conta === conta.homeAccountId && st.od.drive && st.od.sub) return st.od;
+  const raiz = await graph(tok, `/shares/${idCompartilhamento(PASTA_LINK)}/driveItem`);
+  const drive = raiz.parentReference.driveId; let sub;
+  try { sub = await graph(tok, `/drives/${drive}/items/${raiz.id}:/${encodeURIComponent(SUBPASTA)}`); }
+  catch (e) {
+    if (e.status !== 404) throw e;
+    sub = await graph(tok, `/drives/${drive}/items/${raiz.id}/children`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: SUBPASTA, folder: {}, '@microsoft.graph.conflictBehavior': 'replace' }) });
+  }
+  st.od = { conta: conta.homeAccountId, drive, sub: sub.id }; salvar(); return st.od;
+}
+async function enviar(manual) {
+  if (enviando) return;
+  const regs = pendentes();
+  if (!regs.length) { if (manual) aviso('Nada pendente: está tudo enviado.'); desenharSync(); return; }
+  if (!navigator.onLine) { if (manual) aviso('Sem internet. O app envia sozinho quando a conexão voltar.'); desenharSync(); return; }
+  if (!conta) { if (manual) entrar(); desenharSync(); return; }
+  enviando = true; desenharSync();
+  try {
+    const tok = await token();
+    if (!tok) { if (manual) entrar(); return; }
+    const p = await pasta(tok);
+    const nome = nomeArquivo();
+    await graph(tok, `/drives/${p.drive}/items/${p.sub}:/${encodeURIComponent(nome)}:/content?@microsoft.graph.conflictBehavior=rename`, { method: 'PUT', headers: { 'Content-Type': 'text/csv' }, body: csvArquivo(regs) });
+    marcar(regs); st.ultEnvio = new Date().toISOString(); st.erroEnvio = ''; salvar();
+    if (manual) aviso(`${regs.length} lançamento(s) enviado(s) para o OneDrive.`);
+  } catch (e) {
+    console.warn(e); st.erroEnvio = String(e.message || e).slice(0, 160);
+    if (e.status === 401 || e.status === 403 || e.status === 404) st.od = null;
+    salvar(); if (manual) aviso('Não consegui enviar. Tente de novo ou use "Compartilhar arquivo".');
+  } finally { enviando = false; desenharSync(); atualizarContadores(); desenharExp(); }
+}
+function enviarAuto() { if (conta && navigator.onLine && pendentes().length) enviar(false); else desenharSync(); }
+function hm(iso) { const d = new Date(iso); return `${pad(d.getDate())}/${pad(d.getMonth() + 1)} ${pad(d.getHours())}:${pad(d.getMinutes())}`; }
+function desenharSync() {
+  const n = pendentes().length; let t;
+  if (enviando) t = 'Enviando…';
+  else if (!conta) t = n ? `${n} aguardando · entre na conta Microsoft para enviar` : 'Conta Microsoft não conectada';
+  else if (precisaEntrar) t = `${n} aguardando · toque em Enviar para entrar de novo`;
+  else if (!navigator.onLine) t = n ? `${n} aguardando · envia quando a internet voltar` : 'Tudo enviado';
+  else if (st.erroEnvio && n) t = `${n} aguardando · último envio falhou`;
+  else t = n ? `${n} aguardando envio` : `Tudo enviado${st.ultEnvio ? ' · último envio ' + hm(st.ultEnvio) : ''}`;
+  $('syncTxt').textContent = t; $('syncMini').textContent = t;
+  $('bEntrar2').classList.toggle('hidden', !!conta);
+}
+function desenharConta() {
+  $('contaTxt').textContent = conta ? `Conectado como ${conta.username || conta.name}` : 'Não conectado. Entre para os lançamentos irem sozinhos para o OneDrive.';
+  $('bEntrar').classList.toggle('hidden', !!conta); $('bSair').classList.toggle('hidden', !conta);
+  desenharSync();
+}
+$('bEnviar').addEventListener('click', () => enviar(true));
+$('bEntrar').addEventListener('click', entrar); $('bEntrar2').addEventListener('click', entrar);
+$('bSair').addEventListener('click', sair);
+addEventListener('online', () => setTimeout(enviarAuto, 1500));
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') enviarAuto(); });
+setInterval(enviarAuto, 5 * 60 * 1000);
+iniciarConta();
 
 atualizarContadores(); desenharHoje();
 if (!st.dev) setTimeout(() => ir('aj'), 300);
