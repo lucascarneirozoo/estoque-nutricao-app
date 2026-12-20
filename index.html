@@ -25,7 +25,7 @@ button{cursor:pointer}
 <body>
 
 <style>
-header{background:#fff;border-bottom:3px solid var(--oliva);padding:calc(env(safe-area-inset-top) + 8px) 14px 8px;display:flex;align-items:center;gap:10px}
+header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:3px solid var(--oliva);padding:calc(env(safe-area-inset-top) + 8px) 14px 8px;display:flex;align-items:center;gap:10px}
 header img{height:34px}
 header .tit{flex:1;font-weight:700;color:var(--verde);line-height:1.1}
 header .tit small{display:block;font-weight:500;color:var(--oliva);font-size:12px}
@@ -46,7 +46,7 @@ header .tit small{display:block;font-weight:500;color:var(--oliva);font-size:12p
 </nav>
 
 <style>
-main{padding:14px 14px calc(env(safe-area-inset-bottom) + 110px);max-width:640px;margin:0 auto}
+main{padding:14px 14px calc(env(safe-area-inset-bottom) + 90px);max-width:640px;margin:0 auto}
 h2{font-size:20px;margin:6px 0 12px;color:var(--verde)}
 .card{background:#fff;border:1px solid var(--linha);border-radius:14px;padding:14px;margin-bottom:12px}
 .big{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:64px;border:0;border-radius:14px;background:var(--verde);color:#fff;font-size:19px;font-weight:700;margin-bottom:10px}
@@ -202,6 +202,7 @@ h2{font-size:20px;margin:6px 0 12px;color:var(--verde)}
   <div class="card">
     <label class="campo"><span>Nome deste celular</span><input id="aDev" placeholder="Ex.: Celular do estoque" autocomplete="off"></label>
     <label class="campo"><span>Equipe (um nome por linha)</span><textarea id="aNomes" rows="5"></textarea></label>
+    <label style="display:flex;align-items:center;gap:10px;min-height:44px;margin-bottom:12px"><input type="checkbox" id="aSom" style="width:24px;height:24px"> <b>Bipe ao ler a etiqueta</b></label>
     <button class="btn pri" id="bSalvarAj">Salvar ajustes</button>
     <span class="muted" id="ajOk"></span>
   </div>
@@ -224,12 +225,12 @@ h2{font-size:20px;margin:6px 0 12px;color:var(--verde)}
 </main>
 
 <style>
-nav{position:sticky;top:0;z-index:6;background:#fff;border-bottom:1px solid var(--linha);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));box-shadow:0 2px 6px rgba(0,0,0,.06)}
-nav button{border:0;background:none;min-height:58px;border-bottom:3px solid transparent;font-size:13px;font-weight:700;color:var(--cinza);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;position:relative}
-nav button[aria-current=page]{color:var(--verde);border-bottom-color:var(--verde)}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#fff;border-top:1px solid var(--linha);display:grid;grid-template-columns:repeat(4,minmax(0,140px));justify-content:center;padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -2px 6px rgba(0,0,0,.06)}
+nav button{border:0;background:none;min-height:62px;border-top:3px solid transparent;font-size:13px;font-weight:700;color:var(--cinza);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;position:relative}
+nav button[aria-current=page]{color:var(--verde);border-top-color:var(--verde)}
 nav svg{width:24px;height:24px}
 nav .badge{position:absolute;top:6px;left:calc(50% + 6px);background:var(--erro);color:#fff;border-radius:99px;font-size:11px;padding:1px 6px}
-#toast{position:fixed;left:14px;right:14px;bottom:calc(env(safe-area-inset-bottom) + 84px);z-index:9;background:var(--tinta);color:#fff;border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:10px;max-width:612px;margin:0 auto;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+#toast{position:fixed;left:14px;right:14px;bottom:calc(env(safe-area-inset-bottom) + 76px);z-index:9;background:var(--tinta);color:#fff;border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:10px;max-width:612px;margin:0 auto;box-shadow:0 6px 20px rgba(0,0,0,.25)}
 #toast span{flex:1}
 #toast button{background:none;border:0;color:#CFE6B8;font-weight:800;min-height:40px}
 #dlg{position:fixed;inset:0;z-index:10;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:20px}
@@ -249,7 +250,7 @@ const CHAVE = 'estoqueNutricao.v1';
 const PARAM_PRODUTO = 'r9b42fa5d7cac4fa08dc9a4ca83179f62';   // campo "Produto" do link do Forms
 const BANCADAS = ['Carne', 'Herbívoros', 'Aves', 'Primatas', 'Biotério'];
 const EQUIPE_PADRAO = ['Lucas', 'Claudio', 'Rafaela', 'Fernanda'];
-const APP_VERSAO = '2.0';
+const APP_VERSAO = '2.1';
 const PRODS = (window.PRODUTOS || []);
 const $ = id => document.getElementById(id);
 const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/\s+/g, ' ').trim();
@@ -303,6 +304,18 @@ function confirmar(txt) {
   });
 }
 function vibrar() { try { navigator.vibrate && navigator.vibrate(80); } catch (e) {} }
+// Bipe de leitura (Web Audio). O som precisa ser "liberado" por um toque: feito ao tocar em Escanear.
+let audio = null;
+function liberarSom() { try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); if (audio.state === 'suspended') audio.resume(); } catch (e) { audio = null; } }
+function bipe() {
+  if (st.som === false || !audio) return;
+  try {
+    const t = audio.currentTime, o = audio.createOscillator(), g = audio.createGain();
+    o.type = 'square'; o.frequency.setValueAtTime(1760, t);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.25, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+    o.connect(g).connect(audio.destination); o.start(t); o.stop(t + 0.18);
+  } catch (e) {}
+}
 
 // ---------------------------------------------------------------- identificar produto
 function produtoDoTexto(txt) {
@@ -315,7 +328,7 @@ function produtoDoTexto(txt) {
 }
 function resultadoLeitura(txt) {
   const r = produtoDoTexto(txt);
-  if (r.p) { vibrar(); abrirForm(r.p); return; }
+  if (r.p) { vibrar(); bipe(); abrirForm(r.p); return; }
   abrirBusca(r.naoAchou && !/^https?:/i.test(r.naoAchou) ? r.naoAchou : '');
   aviso('Etiqueta não reconhecida. Escolha o produto na lista.');
 }
@@ -360,11 +373,12 @@ function pararCamera() {
   if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
   const v = $('video'); if (v) v.srcObject = null;
 }
-$('bScan').addEventListener('click', iniciarScan);
+$('bScan').addEventListener('click', () => { liberarSom(); iniciarScan(); });
 $('bCancelaScan').addEventListener('click', () => { pararCamera(); mostrar('inicio'); });
 $('bLanterna').addEventListener('click', async () => {
   try { lanterna = !lanterna; await stream.getVideoTracks()[0].applyConstraints({ advanced: [{ torch: lanterna }] }); } catch (e) { aviso('Lanterna indisponível.'); }
 });
+$('fFoto').addEventListener('click', liberarSom);
 $('fFoto').addEventListener('change', async e => {
   const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return;
   try {
@@ -535,7 +549,7 @@ function atualizarContadores() { const n = pendentes().length; $('badge').textCo
 
 // ---------------------------------------------------------------- ajustes
 function desenharAj() {
-  $('aDev').value = st.dev; $('aNomes').value = st.nomes.join('\n'); $('ajOk').textContent = '';
+  $('aDev').value = st.dev; $('aNomes').value = st.nomes.join('\n'); $('aSom').checked = st.som !== false; $('ajOk').textContent = '';
   const n = st.regs.length;
   $('sobre').innerHTML = `App versão ${APP_VERSAO} · cadastro de ${PRODS.length} produtos (${esc(window.PRODUTOS_VERSAO || '?')})<br>Código deste celular: <b>${esc(st.devId)}</b> · ${n} lançamento(s) guardado(s)`;
 }
@@ -543,7 +557,7 @@ $('bSalvarAj').addEventListener('click', () => {
   const dev = $('aDev').value.trim(); const nomes = $('aNomes').value.split('\n').map(s => s.trim()).filter(Boolean);
   if (!dev) { $('ajOk').textContent = ' Dê um nome ao celular.'; return; }
   if (!nomes.length) { $('ajOk').textContent = ' Coloque ao menos um nome na equipe.'; return; }
-  st.dev = dev; st.nomes = nomes; salvar(); $('ajOk').textContent = ' Salvo.'; desenharHoje();
+  st.dev = dev; st.nomes = nomes; st.som = $('aSom').checked; salvar(); $('ajOk').textContent = ' Salvo.'; desenharHoje();
 });
 let promptInstalar = null;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); promptInstalar = e; $('bInstalar').classList.remove('hidden'); });
