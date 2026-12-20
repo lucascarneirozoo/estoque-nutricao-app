@@ -1,5 +1,5 @@
 // Cadastro gerado da planilha de estoque. Atualizado em 2026-12-20
-// c=código n=nome u=contar em g=granel t=tipo de embalagem e=conteúdo da embalagem su=unidade do sistema
+// c=código n=nome u=contar em g=granel t=tipo de embalagem e=conteúdo da embalagem su=unidade do sistema v=controla validade
 window.PRODUTOS_VERSAO = "2026-12-20";
 window.PRODUTOS = [
 {
@@ -9,7 +9,8 @@ window.PRODUTOS = [
 "g": false,
 "t": "Unidade",
 "e": 0,
-"su": "un"
+"su": "un",
+"v": true
 },
 {
 "c": "001374",
@@ -18,7 +19,8 @@ window.PRODUTOS = [
 "g": true,
 "t": "",
 "e": 0,
-"su": "kg"
+"su": "kg",
+"v": true
 },
 {
 "c": "001615",
@@ -27,7 +29,8 @@ window.PRODUTOS = [
 "g": false,
 "t": "Pacote",
 "e": 0.5,
-"su": "kg"
+"su": "kg",
+"v": true
 },
 {
 "c": "001349",
@@ -36,7 +39,8 @@ window.PRODUTOS = [
 "g": false,
 "t": "Pacote",
 "e": 0.5,
-"su": "kg"
+"su": "kg",
+"v": true
 },
 {
 "c": "005311",
@@ -45,7 +49,8 @@ window.PRODUTOS = [
 "g": false,
 "t": "Rolo",
 "e": 0,
-"su": "rl"
+"su": "rl",
+"v": false
 },
 {
 "c": "010819",
@@ -54,7 +59,8 @@ window.PRODUTOS = [
 "g": false,
 "t": "Rolo",
 "e": 0,
-"su": "rl"
+"su": "rl",
+"v": false
 },
 {
 "c": "005312",
@@ -63,7 +69,8 @@ window.PRODUTOS = [
 "g": false,
 "t": "Rolo",
 "e": 0,
-"su": "rl"
+"su": "rl",
+"v": false
 },
 {
 "c": "001474",
@@ -72,7 +79,8 @@ window.PRODUTOS = [
 "g": true,
 "t": "",
 "e": 0,
-"su": "kg"
+"su": "kg",
+"v": true
 },
 {
 "c": "001431",
@@ -81,7 +89,8 @@ window.PRODUTOS = [
 "g": true,
 "t": "",
 "e": 0,
-"su": "kg"
+"su": "kg",
+"v": true
 },
 {
 "c": "001387",
@@ -90,7 +99,8 @@ window.PRODUTOS = [
 "g": true,
 "t": "",
 "e": 0,
-"su": "kg"
+"su": "kg",
+"v": true
 },
 {
 "c": "001368",
@@ -99,7 +109,8 @@ window.PRODUTOS = [
 "g": true,
 "t": "",
 "e": 0,
-"su": "kg"
+"su": "kg",
+"v": true
 },
 {
 "c": "001378",
@@ -108,7 +119,8 @@ window.PRODUTOS = [
 "g": true,
 "t": "",
 "e": 0,
-"su": "kg"
+"su": "kg",
+"v": true
 },
 {
 "c": "001548",
@@ -117,7 +129,8 @@ window.PRODUTOS = [
 "g": true,
 "t": "",
 "e": 0,
-"su": "un"
+"su": "un",
+"v": true
 },
 {
 "c": "001340",
@@ -126,7 +139,8 @@ window.PRODUTOS = [
 "g": false,
 "t": "Pacote",
 "e": 0.47,
-"su": "pct"
+"su": "pct",
+"v": true
 },
 {
 "c": "001510",
@@ -135,7 +149,8 @@ window.PRODUTOS = [
 "g": true,
 "t": "",
 "e": 0,
-"su": "kg"
+"su": "kg",
+"v": true
 },
 {
 "c": "001402",
@@ -144,7 +159,8 @@ window.PRODUTOS = [
 "g": false,
 "t": "Unidade",
 "e": 0,
-"su": "un"
+"su": "un",
+"v": true
 },
 {
 "c": "001546",
@@ -153,7 +169,8 @@ window.PRODUTOS = [
 "g": false,
 "t": "Unidade",
 "e": 0,
-"su": "un"
+"su": "un",
+"v": true
 },
 {
 "c": "001294",
@@ -162,7 +179,8 @@ window.PRODUTOS = [
 "g": false,
 "t": "Pacote",
 "e": 0.2,
-"su": "kg"
+"su": "kg",
+"v": true
 },
 {
 "c": "005838",
@@ -171,7 +189,8 @@ window.PRODUTOS = [
 "g": false,
 "t": "Unidade",
 "e": 0.2,
-"su": "un"
+"su": "un",
+"v": true
 },
 {
 "c": "006725",
@@ -180,7 +199,8 @@ window.PRODUTOS = [
 "g": true,
 "t": "",
 "e": 0,
-"su": "kg"
+"su": "kg",
+"v": true
 },
 {
 "c": "001504",
@@ -189,7 +209,8 @@ window.PRODUTOS = [
 "g": true,
 "t": "",
 "e": 0,
-"su": "kg"
+"su": "kg",
+"v": true
 },
 {
 "c": "001798",
@@ -198,7 +219,8 @@ window.PRODUTOS = [
 "g": false,
 "t": "Pacote",
 "e": 0.5,
-"su": "kg"
+"su": "kg",
+"v": true
 },
 {
 "c": "001364",
@@ -207,7 +229,8 @@ window.PRODUTOS = [
 "g": true,
 "t": "",
 "e": 0,
-"su": "kg"
+"su": "kg",
+"v": true
 },
 {
 "c": "001556",
@@ -216,7 +239,8 @@ window.PRODUTOS = [
 "g": false,
 "t": "Pacote",
 "e": 0,
-"su": "kg"
+"su": "kg",
+"v": true
 },
 {
 "c": "001280",
@@ -225,7 +249,8 @@ window.PRODUTOS = [
 "g": false,
 "t": "Fardo",
 "e": 20.0,
-"su": "kg"
+"su": "kg",
+"v": true
 },
 {
 "c": "001343",
@@ -234,7 +259,8 @@ window.PRODUTOS = [
 "g": false,
 "t": "Fardo",
 "e": 10.0,
-"su": "kg"
+"su": "kg",
+"v": true
 },
 {
 "c": "005260",
@@ -243,7 +269,8 @@ window.PRODUTOS = [
 "g": false,
 "t": "Fardo",
 "e": 0,
-"su": "kg"
+"su": "kg",
+"v": true
 },
 {
 "c": "001391",
@@ -252,7 +279,8 @@ window.PRODUTOS = [
 "g": false,
 "t": "Pacote",
 "e": 0,
-"su": "pt"
+"su": "pt",
+"v": false
 },
 {
 "c": "001433",
@@ -261,7 +289,8 @@ window.PRODUTOS = [
 "g": false,
 "t": "Pacote",
 "e": 0,
-"su": "kg"
+"su": "kg",
+"v": true
 },
 {
 "c": "001512",
@@ -270,7 +299,8 @@ window.PRODUTOS = [
 "g": true,
 "t": "",
 "e": 0,
-"su": "kg"
+"su": "kg",
+"v": true
 },
 {
 "c": "001518",
@@ -279,7 +309,8 @@ window.PRODUTOS = [
 "g": true,
 "t": "",
 "e": 0,
-"su": "kg"
+"su": "kg",
+"v": true
 },
 {
 "c": "001358",
@@ -288,7 +319,8 @@ window.PRODUTOS = [
 "g": true,
 "t": "",
 "e": 0,
-"su": "kg"
+"su": "kg",
+"v": true
 },
 {
 "c": "005828",
@@ -297,7 +329,8 @@ window.PRODUTOS = [
 "g": false,
 "t": "Pacote",
 "e": 1.0,
-"su": "kg"
+"su": "kg",
+"v": true
 },
 {
 "c": "001382",
@@ -306,7 +339,8 @@ window.PRODUTOS = [
 "g": false,
 "t": "Saco",
 "e": 5.0,
-"su": "kg"
+"su": "kg",
+"v": true
 },
 {
 "c": "001559",
@@ -315,7 +349,8 @@ window.PRODUTOS = [
 "g": false,
 "t": "Saco",
 "e": 30.0,
-"su": "kg"
+"su": "kg",
+"v": true
 },
 {
 "c": "001560",
@@ -324,7 +359,8 @@ window.PRODUTOS = [
 "g": false,
 "t": "Saco",
 "e": 0,
-"su": "sc"
+"su": "sc",
+"v": true
 },
 {
 "c": "001553",
@@ -333,7 +369,8 @@ window.PRODUTOS = [
 "g": false,
 "t": "Saco",
 "e": 20.0,
-"su": "kg"
+"su": "kg",
+"v": true
 },
 {
 "c": "001508",
@@ -342,7 +379,8 @@ window.PRODUTOS = [
 "g": false,
 "t": "Saco",
 "e": 40.0,
-"su": "kg"
+"su": "kg",
+"v": true
 },
 {
 "c": "017123",
@@ -351,7 +389,8 @@ window.PRODUTOS = [
 "g": false,
 "t": "Pacote",
 "e": 0,
-"su": "kg"
+"su": "kg",
+"v": true
 },
 {
 "c": "001554",
@@ -360,7 +399,8 @@ window.PRODUTOS = [
 "g": true,
 "t": "",
 "e": 0,
-"su": "kg"
+"su": "kg",
+"v": true
 },
 {
 "c": "001408",
@@ -369,7 +409,8 @@ window.PRODUTOS = [
 "g": false,
 "t": "Unidade",
 "e": 0,
-"su": "un"
+"su": "un",
+"v": true
 },
 {
 "c": "001403",
@@ -378,7 +419,8 @@ window.PRODUTOS = [
 "g": false,
 "t": "Garrafa",
 "e": 0,
-"su": "lt"
+"su": "lt",
+"v": true
 },
 {
 "c": "001390",
@@ -387,7 +429,8 @@ window.PRODUTOS = [
 "g": false,
 "t": "Pacote",
 "e": 1.0,
-"su": "kg"
+"su": "kg",
+"v": true
 },
 {
 "c": "001372",
@@ -396,7 +439,8 @@ window.PRODUTOS = [
 "g": true,
 "t": "",
 "e": 0,
-"su": "kg"
+"su": "kg",
+"v": true
 },
 {
 "c": "001502",
@@ -405,7 +449,8 @@ window.PRODUTOS = [
 "g": true,
 "t": "",
 "e": 0,
-"su": "kg"
+"su": "kg",
+"v": true
 },
 {
 "c": "006831",
@@ -414,7 +459,8 @@ window.PRODUTOS = [
 "g": false,
 "t": "Saco",
 "e": 22.67,
-"su": "kg"
+"su": "kg",
+"v": true
 },
 {
 "c": "015424",
@@ -423,7 +469,8 @@ window.PRODUTOS = [
 "g": false,
 "t": "Saco",
 "e": 22.67,
-"su": "kg"
+"su": "kg",
+"v": true
 },
 {
 "c": "016879",
@@ -432,7 +479,8 @@ window.PRODUTOS = [
 "g": false,
 "t": "Pacote",
 "e": 0,
-"su": "kg"
+"su": "kg",
+"v": true
 },
 {
 "c": "001416",
@@ -441,7 +489,8 @@ window.PRODUTOS = [
 "g": false,
 "t": "Garrafa",
 "e": 1.0,
-"su": "lt"
+"su": "lt",
+"v": true
 },
 {
 "c": "001414",
@@ -450,7 +499,8 @@ window.PRODUTOS = [
 "g": false,
 "t": "Garrafa",
 "e": 1.2,
-"su": "lt"
+"su": "lt",
+"v": true
 },
 {
 "c": "001463",
@@ -459,7 +509,8 @@ window.PRODUTOS = [
 "g": false,
 "t": "Pacote",
 "e": 0,
-"su": "kg"
+"su": "kg",
+"v": true
 },
 {
 "c": "001545",
@@ -468,7 +519,8 @@ window.PRODUTOS = [
 "g": false,
 "t": "Saco",
 "e": 6.0,
-"su": "kg"
+"su": "kg",
+"v": true
 },
 {
 "c": "018510",
@@ -477,7 +529,8 @@ window.PRODUTOS = [
 "g": true,
 "t": "",
 "e": 0,
-"su": "kg"
+"su": "kg",
+"v": true
 },
 {
 "c": "001503",
@@ -486,7 +539,8 @@ window.PRODUTOS = [
 "g": true,
 "t": "",
 "e": 0,
-"su": "kg"
+"su": "kg",
+"v": true
 },
 {
 "c": "001371",
@@ -495,7 +549,8 @@ window.PRODUTOS = [
 "g": true,
 "t": "",
 "e": 0,
-"su": "kg"
+"su": "kg",
+"v": true
 },
 {
 "c": "001308",
@@ -504,7 +559,8 @@ window.PRODUTOS = [
 "g": true,
 "t": "",
 "e": 0,
-"su": "kg"
+"su": "kg",
+"v": true
 },
 {
 "c": "013513",
@@ -513,7 +569,8 @@ window.PRODUTOS = [
 "g": true,
 "t": "",
 "e": 0,
-"su": "kg"
+"su": "kg",
+"v": true
 },
 {
 "c": "001516",
@@ -522,7 +579,8 @@ window.PRODUTOS = [
 "g": true,
 "t": "",
 "e": 0,
-"su": "kg"
+"su": "kg",
+"v": true
 },
 {
 "c": "013141",
@@ -531,7 +589,8 @@ window.PRODUTOS = [
 "g": false,
 "t": "Pacote",
 "e": 0.3,
-"su": "kg"
+"su": "kg",
+"v": true
 },
 {
 "c": "001505",
@@ -540,7 +599,8 @@ window.PRODUTOS = [
 "g": true,
 "t": "",
 "e": 0,
-"su": "kg"
+"su": "kg",
+"v": true
 },
 {
 "c": "001528",
@@ -549,7 +609,8 @@ window.PRODUTOS = [
 "g": true,
 "t": "",
 "e": 0,
-"su": "kg"
+"su": "kg",
+"v": true
 },
 {
 "c": "006683",
@@ -558,7 +619,8 @@ window.PRODUTOS = [
 "g": false,
 "t": "Frasco",
 "e": 0,
-"su": "fr"
+"su": "fr",
+"v": true
 },
 {
 "c": "001557",
@@ -567,7 +629,8 @@ window.PRODUTOS = [
 "g": false,
 "t": "Pacote",
 "e": 0.6,
-"su": "fd"
+"su": "fd",
+"v": true
 },
 {
 "c": "001389",
@@ -576,7 +639,8 @@ window.PRODUTOS = [
 "g": true,
 "t": "",
 "e": 0,
-"su": "kg"
+"su": "kg",
+"v": true
 },
 {
 "c": "005913",
@@ -585,7 +649,8 @@ window.PRODUTOS = [
 "g": false,
 "t": "Pacote",
 "e": 1.3,
-"su": "kg"
+"su": "kg",
+"v": true
 },
 {
 "c": "001326",
@@ -594,7 +659,8 @@ window.PRODUTOS = [
 "g": false,
 "t": "Saco",
 "e": 10.0,
-"su": "kg"
+"su": "kg",
+"v": true
 },
 {
 "c": "0013799",
@@ -603,7 +669,8 @@ window.PRODUTOS = [
 "g": false,
 "t": "Pacote",
 "e": 0,
-"su": "kg"
+"su": "kg",
+"v": true
 },
 {
 "c": "001297",
@@ -612,7 +679,8 @@ window.PRODUTOS = [
 "g": false,
 "t": "Saco",
 "e": 15.0,
-"su": "kg"
+"su": "kg",
+"v": true
 },
 {
 "c": "001307",
@@ -621,7 +689,8 @@ window.PRODUTOS = [
 "g": false,
 "t": "Saco",
 "e": 15.0,
-"su": "kg"
+"su": "kg",
+"v": true
 },
 {
 "c": "001339",
@@ -630,7 +699,8 @@ window.PRODUTOS = [
 "g": false,
 "t": "Saco",
 "e": 5.0,
-"su": "kg"
+"su": "kg",
+"v": true
 },
 {
 "c": "0135112",
@@ -639,7 +709,8 @@ window.PRODUTOS = [
 "g": false,
 "t": "Saco",
 "e": 12.0,
-"su": "kg"
+"su": "kg",
+"v": true
 },
 {
 "c": "001296",
@@ -648,7 +719,8 @@ window.PRODUTOS = [
 "g": false,
 "t": "Saco",
 "e": 15.0,
-"su": "kg"
+"su": "kg",
+"v": true
 },
 {
 "c": "015444",
@@ -657,7 +729,8 @@ window.PRODUTOS = [
 "g": false,
 "t": "Unidade",
 "e": 0,
-"su": "un"
+"su": "un",
+"v": true
 },
 {
 "c": "001208",
@@ -666,7 +739,8 @@ window.PRODUTOS = [
 "g": false,
 "t": "Unidade",
 "e": 0.8,
-"su": "und"
+"su": "und",
+"v": true
 },
 {
 "c": "001305",
@@ -675,7 +749,8 @@ window.PRODUTOS = [
 "g": false,
 "t": "Saco",
 "e": 20.0,
-"su": "kg"
+"su": "kg",
+"v": true
 },
 {
 "c": "001552",
@@ -684,7 +759,8 @@ window.PRODUTOS = [
 "g": false,
 "t": "Saco",
 "e": 0,
-"su": "sc"
+"su": "sc",
+"v": true
 },
 {
 "c": "001306",
@@ -693,7 +769,8 @@ window.PRODUTOS = [
 "g": false,
 "t": "Saco",
 "e": 10.1,
-"su": "kg"
+"su": "kg",
+"v": true
 },
 {
 "c": "001300",
@@ -702,7 +779,8 @@ window.PRODUTOS = [
 "g": false,
 "t": "Saco",
 "e": 7.5,
-"su": "kg"
+"su": "kg",
+"v": true
 },
 {
 "c": "001324",
@@ -711,7 +789,8 @@ window.PRODUTOS = [
 "g": false,
 "t": "Saco",
 "e": 12,
-"su": "kg"
+"su": "kg",
+"v": true
 },
 {
 "c": "001551",
@@ -720,7 +799,8 @@ window.PRODUTOS = [
 "g": false,
 "t": "Saco",
 "e": 0,
-"su": "sc"
+"su": "sc",
+"v": true
 },
 {
 "c": "001514",
@@ -729,7 +809,8 @@ window.PRODUTOS = [
 "g": true,
 "t": "",
 "e": 0,
-"su": "kg"
+"su": "kg",
+"v": true
 },
 {
 "c": "005363",
@@ -738,7 +819,8 @@ window.PRODUTOS = [
 "g": false,
 "t": "Saco",
 "e": 5.0,
-"su": "kg"
+"su": "kg",
+"v": true
 },
 {
 "c": "001329",
@@ -747,7 +829,8 @@ window.PRODUTOS = [
 "g": false,
 "t": "Saco",
 "e": 15.0,
-"su": "kg"
+"su": "kg",
+"v": true
 },
 {
 "c": "001330",
@@ -756,7 +839,8 @@ window.PRODUTOS = [
 "g": false,
 "t": "Saco",
 "e": 11.33,
-"su": "kg"
+"su": "kg",
+"v": true
 },
 {
 "c": "001338",
@@ -765,7 +849,8 @@ window.PRODUTOS = [
 "g": false,
 "t": "Saco",
 "e": 5.0,
-"su": "kg"
+"su": "kg",
+"v": true
 },
 {
 "c": "001328",
@@ -774,7 +859,8 @@ window.PRODUTOS = [
 "g": false,
 "t": "Pacote",
 "e": 0,
-"su": "kg"
+"su": "kg",
+"v": true
 },
 {
 "c": "001327",
@@ -783,7 +869,8 @@ window.PRODUTOS = [
 "g": false,
 "t": "Saco",
 "e": 25,
-"su": "kg"
+"su": "kg",
+"v": true
 },
 {
 "c": "001332",
@@ -792,7 +879,8 @@ window.PRODUTOS = [
 "g": false,
 "t": "Saco",
 "e": 12.0,
-"su": "kg"
+"su": "kg",
+"v": true
 },
 {
 "c": "001333",
@@ -801,7 +889,8 @@ window.PRODUTOS = [
 "g": false,
 "t": "Saco",
 "e": 10.0,
-"su": "kg"
+"su": "kg",
+"v": true
 },
 {
 "c": "001322",
@@ -810,7 +899,8 @@ window.PRODUTOS = [
 "g": false,
 "t": "Saco",
 "e": 12.0,
-"su": "kg"
+"su": "kg",
+"v": true
 },
 {
 "c": "015217",
@@ -819,7 +909,8 @@ window.PRODUTOS = [
 "g": false,
 "t": "Saco",
 "e": 20.0,
-"su": "kg"
+"su": "kg",
+"v": true
 },
 {
 "c": "001295",
@@ -828,7 +919,8 @@ window.PRODUTOS = [
 "g": false,
 "t": "Saco",
 "e": 25.0,
-"su": "kg"
+"su": "kg",
+"v": true
 },
 {
 "c": "013182",
@@ -837,7 +929,8 @@ window.PRODUTOS = [
 "g": false,
 "t": "Saco",
 "e": 5.0,
-"su": "kg"
+"su": "kg",
+"v": true
 },
 {
 "c": "001323",
@@ -846,7 +939,8 @@ window.PRODUTOS = [
 "g": false,
 "t": "Saco",
 "e": 12.0,
-"su": "kg"
+"su": "kg",
+"v": true
 },
 {
 "c": "001316",
@@ -855,7 +949,8 @@ window.PRODUTOS = [
 "g": false,
 "t": "Saco",
 "e": 12.0,
-"su": "kg"
+"su": "kg",
+"v": true
 },
 {
 "c": "001321",
@@ -864,7 +959,8 @@ window.PRODUTOS = [
 "g": false,
 "t": "Saco",
 "e": 5.0,
-"su": "kg"
+"su": "kg",
+"v": true
 },
 {
 "c": "001290",
@@ -873,7 +969,8 @@ window.PRODUTOS = [
 "g": false,
 "t": "Saco",
 "e": 20.0,
-"su": "kg"
+"su": "kg",
+"v": true
 },
 {
 "c": "001302",
@@ -882,7 +979,8 @@ window.PRODUTOS = [
 "g": false,
 "t": "Pacote",
 "e": 0.156,
-"su": "kg"
+"su": "kg",
+"v": true
 },
 {
 "c": "007033",
@@ -891,7 +989,8 @@ window.PRODUTOS = [
 "g": false,
 "t": "Garrafa",
 "e": 0,
-"su": "lt"
+"su": "lt",
+"v": true
 },
 {
 "c": "001442",
@@ -900,7 +999,8 @@ window.PRODUTOS = [
 "g": false,
 "t": "Unidade",
 "e": 0,
-"su": "und"
+"su": "und",
+"v": true
 },
 {
 "c": "001440",
@@ -909,7 +1009,8 @@ window.PRODUTOS = [
 "g": false,
 "t": "Unidade",
 "e": 0,
-"su": "und"
+"su": "und",
+"v": true
 },
 {
 "c": "001441",
@@ -918,7 +1019,8 @@ window.PRODUTOS = [
 "g": false,
 "t": "Unidade",
 "e": 0,
-"su": "und"
+"su": "und",
+"v": true
 },
 {
 "c": "001443",
@@ -927,7 +1029,8 @@ window.PRODUTOS = [
 "g": false,
 "t": "Saco",
 "e": 30.0,
-"su": "kg"
+"su": "kg",
+"v": true
 },
 {
 "c": "001445",
@@ -936,7 +1039,8 @@ window.PRODUTOS = [
 "g": false,
 "t": "Saco",
 "e": 10.0,
-"su": "kg"
+"su": "kg",
+"v": true
 },
 {
 "c": "001446",
@@ -945,7 +1049,8 @@ window.PRODUTOS = [
 "g": false,
 "t": "Saco",
 "e": 20.0,
-"su": "kg"
+"su": "kg",
+"v": true
 },
 {
 "c": "001506",
@@ -954,7 +1059,8 @@ window.PRODUTOS = [
 "g": true,
 "t": "",
 "e": 0,
-"su": "kg"
+"su": "kg",
+"v": true
 },
 {
 "c": "016377",
@@ -963,7 +1069,8 @@ window.PRODUTOS = [
 "g": false,
 "t": "Unidade",
 "e": 0,
-"su": "und"
+"su": "und",
+"v": false
 },
 {
 "c": "016378",
@@ -972,7 +1079,8 @@ window.PRODUTOS = [
 "g": false,
 "t": "Pacote",
 "e": 0.1,
-"su": "kg"
+"su": "kg",
+"v": true
 },
 {
 "c": "009075",
@@ -981,7 +1089,8 @@ window.PRODUTOS = [
 "g": true,
 "t": "",
 "e": 0,
-"su": "kg"
+"su": "kg",
+"v": true
 },
 {
 "c": "014420",
@@ -990,7 +1099,8 @@ window.PRODUTOS = [
 "g": true,
 "t": "",
 "e": 0,
-"su": "kg"
+"su": "kg",
+"v": true
 },
 {
 "c": "001507",
@@ -999,7 +1109,8 @@ window.PRODUTOS = [
 "g": true,
 "t": "",
 "e": 0,
-"su": "kg"
+"su": "kg",
+"v": true
 },
 {
 "c": "001417",
@@ -1008,7 +1119,8 @@ window.PRODUTOS = [
 "g": false,
 "t": "Garrafa",
 "e": 0.9,
-"su": "lt"
+"su": "lt",
+"v": true
 },
 {
 "c": "001425",
@@ -1017,6 +1129,7 @@ window.PRODUTOS = [
 "g": false,
 "t": "Garrafa",
 "e": 0.25,
-"su": "lt"
+"su": "lt",
+"v": true
 }
 ];

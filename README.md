@@ -33,4 +33,4 @@ O app entra com a conta Microsoft (registro no Entra: `08079724-bb68-4a8b-8cf7-5
 
 ## Formato de exportação
 Primeira linha começando com `#` (identificação). Depois, uma linha por lançamento, campos separados por `;`:
-`Id;Hora de início;Hora de conclusão;Email da conta Microsoft;Nome do celular;Produto;Contar em;Quantidade (já convertida para a unidade de contagem);Quem lançou;Movimento;Nota fiscal;Lançado como`
+`Id;Hora de início;Hora de conclusão;Email da conta Microsoft;Nome do celular;Produto;Contar em;Quantidade (já convertida para a unidade de contagem);Quem lançou;Movimento;Nota fiscal;Lançado como;Validade (AAAA-MM-DD)`

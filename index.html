@@ -136,6 +136,7 @@ h2{font-size:20px;margin:6px 0 12px;color:var(--verde)}
     <div class="rot" id="rotQtd">Quantidade</div>
     <div class="qtd"><button id="bMenos" aria-label="Diminuir">−</button><input id="fQtd" inputmode="decimal" autocomplete="off"><button id="bMais" aria-label="Aumentar">+</button></div>
     <div id="conv" class="muted" style="margin-top:6px;font-weight:600"></div>
+    <div id="blVal" class="hidden"><div class="rot" id="rotVal">Validade</div><input id="fVal" type="date" style="width:100%;min-height:52px;border-radius:12px;border:2px solid var(--linha);padding:0 12px;font-size:18px;background:#fff"><div id="avisoVal" style="margin-top:6px;font-weight:700;color:var(--erro)"></div></div>
     <div class="muted" style="margin-top:12px">Lançando como <b id="fQuem"></b></div>
     <details style="margin-top:12px"><summary class="muted">Lançamento de outro dia</summary><input id="fData" type="date" style="margin-top:8px"></details>
     <div id="erroForm"></div>
@@ -263,7 +264,7 @@ const CHAVE = 'estoqueNutricao.v1';
 const PARAM_PRODUTO = 'r9b42fa5d7cac4fa08dc9a4ca83179f62';   // campo "Produto" do link do Forms
 const BANCADAS = ['Carne', 'Herbívoros', 'Aves', 'Primatas', 'Biotério'];
 const EQUIPE = (window.EQUIPE || []).map(s => String(s).trim()).filter(Boolean);
-const APP_VERSAO = '2.3';
+const APP_VERSAO = '2.4';
 const PRODS = (window.PRODUTOS || []);
 const $ = id => document.getElementById(id);
 const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/\s+/g, ' ').trim();
@@ -427,7 +428,7 @@ function abrirForm(p) {
   if (!p) return;
   atual = p; mostrar('form');
   $('fProd').textContent = p.n; $('fUn').textContent = 'Contar em: ' + p.u; $('fCod').textContent = 'Código ' + p.c;
-  $('fQtd').value = ''; $('fNF').value = ''; $('fData').value = hojeISO(); $('erroForm').textContent = '';
+  $('fQtd').value = ''; $('fNF').value = ''; $('fVal').value = ''; $('fData').value = hojeISO(); $('erroForm').textContent = '';
   banc = ''; $('fQuem').textContent = st.usuario || '— configure em Ajustes';
   segmento('segBanc', BANCADAS, banc, v => { banc = v; });
   // Unidade do lançamento: embalagem (padrão) ou peso/volume, quando o produto tem conteúdo cadastrado
@@ -459,6 +460,15 @@ function montarUnid() {
   $('blUnid').classList.toggle('hidden', !mostra);
   if (mostra) { const rotEmb = atual.u, rotPeso = atual.su; segmento('segUnid', [rotEmb, rotPeso], rotEmb, v => { unid = v === rotPeso ? 'peso' : 'emb'; ajustarUnid(); }); }
   ajustarUnid();
+  const pedeVal = atual.v !== false && (mov === 'Entrada' || mov === 'Contagem');
+  $('blVal').classList.toggle('hidden', !pedeVal);
+  $('rotVal').textContent = mov === 'Contagem' ? 'Validade mais próxima na prateleira' : 'Validade do que chegou (a mais próxima)';
+  avisoValidade();
+}
+function avisoValidade() {
+  const v = $('fVal').value; let t = '';
+  if (v) { const dias = Math.round((new Date(v + 'T12:00') - new Date(hojeISO() + 'T12:00')) / 864e5); t = dias < 0 ? `Atenção: vencido há ${-dias} dia(s).` : dias <= 30 ? `Atenção: vence em ${dias} dia(s).` : ''; }
+  $('avisoVal').textContent = t;
 }
 const nomeEmb = (p, n) => { const t = (p.t || 'embalagem').toLowerCase(); return n === 1 ? t : t + 's'; };
 function ajustarUnid() {
@@ -477,6 +487,7 @@ function lerQtd() { const s = $('fQtd').value.trim().replace(',', '.'); if (s ==
 function mostrarQtd(n) { $('fQtd').value = String(Math.round(n * 1000) / 1000).replace('.', ','); }
 $('bMais').addEventListener('click', () => { const n = lerQtd(); mostrarQtd((isNaN(n) ? 0 : n) + 1); mostrarConv(); });
 $('fQtd').addEventListener('input', () => mostrarConv());
+$('fVal').addEventListener('input', avisoValidade);
 $('bMenos').addEventListener('click', () => { const n = lerQtd(); mostrarQtd(Math.max(0, (isNaN(n) ? 0 : n) - 1)); mostrarConv(); });
 $('bCancelaForm').addEventListener('click', () => mostrar('inicio'));
 $('bSalvar').addEventListener('click', () => {
@@ -491,12 +502,14 @@ $('bSalvar').addEventListener('click', () => {
   }
   if (mov !== 'Contagem' && q <= 0) return err('A quantidade precisa ser maior que zero.');
   if (mov === 'Saída' && !banc) return err('Escolha a bancada.');
+  const pedeVal = atual.v !== false && (mov === 'Entrada' || mov === 'Contagem');
+  if (pedeVal && q > 0 && !$('fVal').value) return err(mov === 'Contagem' ? 'Informe a validade mais próxima encontrada na prateleira.' : 'Informe a validade do produto recebido.');
   const agora = new Date(); const dia = $('fData').value || hojeISO();
   const ts = `${dia} ${pad(agora.getHours())}:${pad(agora.getMinutes())}:${pad(agora.getSeconds())}`;
   st.seq = (st.seq || 0) + 1;
   const qc = qtdConvertida(q);
   const lanc = unid === 'peso' && !atual.g ? `${fmtQ(q)} ${atual.su}` : '';
-  const reg = { id: `APP-${st.devId}-${st.seq}`, ts, prod: atual.n, un: atual.u, cod: atual.c, qtd: qc, lanc, mov, banc: mov === 'Saída' ? banc : '', nf: mov === 'Entrada' ? $('fNF').value.trim() : '', quem: st.usuario, exp: false };
+  const reg = { id: `APP-${st.devId}-${st.seq}`, ts, prod: atual.n, un: atual.u, cod: atual.c, qtd: qc, lanc, mov, banc: mov === 'Saída' ? banc : '', nf: mov === 'Entrada' ? $('fNF').value.trim() : '', val: pedeVal ? $('fVal').value : '', quem: st.usuario, exp: false };
   st.regs.push(reg);
   if (!salvar()) { st.regs.pop(); return; }
   atualizarContadores(); mostrar('inicio'); desenharHoje(); setTimeout(enviarAuto, 800);
@@ -510,7 +523,7 @@ const fmtQ = q => String(q).replace('.', ',');
 function linhaReg(r, apagavel) {
   const cls = r.mov === 'Saída' ? 'S' : r.mov === 'Entrada' ? 'E' : 'C';
   return `<div class="reg"><div><span class="tag ${cls}">${esc(r.mov)}${r.banc ? ' · ' + esc(r.banc) : ''}</span>${r.exp ? '<span class="tag x">exportado</span>' : ''}
-    <b>${esc(r.prod)}</b><span class="muted">${esc(fmtQ(r.qtd))}${r.lanc ? ' (' + esc(r.lanc) + ')' : ''} · ${esc(r.un)} · ${esc(r.ts.slice(11, 16))} · ${esc(r.quem)}${r.nf ? ' · NF ' + esc(r.nf) : ''}</span></div>
+    <b>${esc(r.prod)}</b><span class="muted">${esc(fmtQ(r.qtd))}${r.lanc ? ' (' + esc(r.lanc) + ')' : ''} · ${esc(r.un)} · ${esc(r.ts.slice(11, 16))} · ${esc(r.quem)}${r.nf ? ' · NF ' + esc(r.nf) : ''}${r.val ? ' · val. ' + esc(r.val.slice(8, 10) + '/' + r.val.slice(5, 7) + '/' + r.val.slice(2, 4)) : ''}</span></div>
     ${apagavel && !r.exp ? `<button class="del" data-id="${esc(r.id)}">Apagar</button>` : '<span></span>'}</div>`;
 }
 function desenharHoje() {
@@ -545,9 +558,9 @@ $('histLista').addEventListener('click', async e => {
 const limpa = s => String(s ?? '').replace(/[\t\r\n;]+/g, ' ').trim();
 function pendentes() { return st.regs.filter(r => !r.exp); }
 // Arquivo para a pasta do OneDrive: cabeçalho igual ao da planilha (aba APP), campos separados por ";".
-const CAB_CSV = ['Id', 'Hora de início', 'Hora de conclusão', 'Email', 'Nome', 'Produto', 'Contar em', 'Quantidade', 'Quem lançou', 'Movimento', 'Nota fiscal', 'Lançado como'];
+const CAB_CSV = ['Id', 'Hora de início', 'Hora de conclusão', 'Email', 'Nome', 'Produto', 'Contar em', 'Quantidade', 'Quem lançou', 'Movimento', 'Nota fiscal', 'Lançado como', 'Validade'];
 function csvArquivo(regs) {
-  return '\ufeff' + CAB_CSV.join(';') + '\r\n' + regs.map(r => [r.id, r.ts, r.ts, (typeof conta !== 'undefined' && conta && conta.username) || r.email || '', st.dev, r.prod, r.un, fmtQ(r.qtd), r.quem, r.mov === 'Saída' ? 'Saída – ' + r.banc : r.mov, r.nf, r.lanc || ''].map(limpa).join(';')).join('\r\n') + '\r\n';
+  return '\ufeff' + CAB_CSV.join(';') + '\r\n' + regs.map(r => [r.id, r.ts, r.ts, (typeof conta !== 'undefined' && conta && conta.username) || r.email || '', st.dev, r.prod, r.un, fmtQ(r.qtd), r.quem, r.mov === 'Saída' ? 'Saída – ' + r.banc : r.mov, r.nf, r.lanc || '', r.val || ''].map(limpa).join(';')).join('\r\n') + '\r\n';
 }
 function nomeArquivo() { const d = new Date(); return `${st.devId}_${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}.csv`; }
 function desenharExp() { const p = pendentes(); $('expN').textContent = p.length; if (typeof desenharSync === 'function') desenharSync(); }
