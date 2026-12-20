@@ -9,12 +9,19 @@ Publicado em: https://lucascarneirozoo.github.io/estoque-nutricao-app/ (GitHub P
 |---|---|
 | `index.html` | O app (telas, leitura do QR, lançamentos, exportação) |
 | `produtos.js` | Cadastro de produtos, gerado da planilha. Atualizar quando o cadastro mudar |
+| `equipe.js` | **Lista fixa da equipe** (quem pode ser usuário de um aparelho). Pode ser editada direto aqui no GitHub |
 | `sw.js` | Service worker: guarda o app no celular para abrir offline. **Mudar `VERSAO` a cada atualização** |
 | `msal-browser.min.js` | Biblioteca de login da Microsoft (MSAL 3.28.1, licença MIT) |
 | `jsQR.js` | Biblioteca de leitura de QR (jsQR 1.4.0, licença Apache-2.0) |
 | `manifest.webmanifest`, `icon-*.png`, `logo.png` | Instalação na tela inicial e identidade visual |
 | `netlify.toml` | Configuração antiga do Netlify (não usada pelo GitHub Pages) |
 | `.nojekyll` | Faz o GitHub Pages publicar os arquivos como estão |
+
+## Alterar a equipe
+1. Aqui no GitHub, abra `equipe.js` e clique no lápis (Edit).
+2. Inclua ou apague nomes (um por linha, entre aspas, com vírgula no fim).
+3. Clique em **Commit changes**. Em cerca de 1 minuto os celulares recebem a lista nova ao abrir o app com internet.
+4. Para trocar o usuário de um aparelho: Ajustes ▸ código do responsável ▸ Desbloquear.
 
 ## Como atualizar
 1. Alterar os arquivos (ex.: novo `produtos.js`) e aumentar `VERSAO` em `sw.js` e `APP_VERSAO` em `index.html`.
@@ -26,4 +33,4 @@ O app entra com a conta Microsoft (registro no Entra: `08079724-bb68-4a8b-8cf7-5
 
 ## Formato de exportação
 Primeira linha começando com `#` (identificação). Depois, uma linha por lançamento, campos separados por `;`:
-`Id;Hora de início;Hora de conclusão;Email;Nome do celular;Produto;Contar em;Quantidade;Quem lançou;Movimento;Nota fiscal`
+`Id;Hora de início;Hora de conclusão;Email da conta Microsoft;Nome do celular;Produto;Contar em;Quantidade (já convertida para a unidade de contagem);Quem lançou;Movimento;Nota fiscal;Lançado como`

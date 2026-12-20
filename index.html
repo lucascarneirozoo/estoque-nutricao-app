@@ -63,7 +63,7 @@ h2{font-size:20px;margin:6px 0 12px;color:var(--verde)}
 
 <!-- ============ LANÇAR ============ -->
 <section id="v-lancar">
-  <div id="setupAviso" class="aviso hidden">Primeiro uso: toque em <b>Ajustes</b> e dê um nome a este celular.</div>
+  <div id="setupAviso" class="aviso hidden">Primeiro uso: o responsável precisa configurar este aparelho em <b>Ajustes</b> (nome e usuário).</div>
 
   <div id="inicio">
     <button class="big" id="bScan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M7 12h10"/></svg>Escanear etiqueta</button>
@@ -132,10 +132,11 @@ h2{font-size:20px;margin:6px 0 12px;color:var(--verde)}
     <div id="blBanc"><div class="rot">Bancada</div><div class="seg c5" id="segBanc"></div></div>
     <div id="blNF" class="hidden"><div class="rot">Nota fiscal <span class="muted">(opcional)</span></div><input id="fNF" inputmode="numeric" autocomplete="off"></div>
     <div id="avisoCont" class="aviso hidden" style="margin-top:12px"></div>
+    <div id="blUnid"><div class="rot">Lançar em</div><div class="seg" id="segUnid" style="grid-template-columns:repeat(2,minmax(0,1fr))"></div></div>
     <div class="rot" id="rotQtd">Quantidade</div>
     <div class="qtd"><button id="bMenos" aria-label="Diminuir">−</button><input id="fQtd" inputmode="decimal" autocomplete="off"><button id="bMais" aria-label="Aumentar">+</button></div>
-    <div class="rot">Quem está lançando</div>
-    <div class="seg c5" id="segQuem"></div>
+    <div id="conv" class="muted" style="margin-top:6px;font-weight:600"></div>
+    <div class="muted" style="margin-top:12px">Lançando como <b id="fQuem"></b></div>
     <details style="margin-top:12px"><summary class="muted">Lançamento de outro dia</summary><input id="fData" type="date" style="margin-top:8px"></details>
     <div id="erroForm"></div>
     <div class="linha-bts" style="margin-top:14px"><button class="btn" id="bCancelaForm">Cancelar</button><button class="btn pri" id="bSalvar" style="flex:2;min-height:56px;font-size:18px">Salvar</button></div>
@@ -181,12 +182,9 @@ h2{font-size:20px;margin:6px 0 12px;color:var(--verde)}
   <details class="card"><summary><b>Sem conta ou com problema no envio?</b></summary>
     <p class="muted">Gere o arquivo e salve na pasta <b>Lancamentos app</b> do OneDrive (pelo app do OneDrive) ou mande para o responsável.</p>
     <div class="linha-bts"><button class="btn" id="bCompart">Compartilhar arquivo</button><button class="btn" id="bBaixar">Baixar arquivo</button></div>
-    <p class="muted" style="margin-top:12px">Modo antigo (colar texto na aba APP):</p>
-    <button class="btn" id="bCopiar">Copiar texto</button>
-    <textarea id="prev" readonly style="margin-top:8px"></textarea>
   </details>
-  <details class="card"><summary><b>Exportar de novo</b></summary>
-    <p class="muted">Se perdeu um lote, dá para exportar de novo os lançamentos já enviados. A planilha ignora os repetidos.</p>
+  <details class="card"><summary><b>Enviar de novo</b></summary>
+    <p class="muted">Se algum arquivo se perdeu, dá para enviar de novo ao OneDrive os lançamentos já enviados. A planilha ignora os repetidos.</p>
     <div class="linha-bts"><button class="btn" id="bReexpDia">Hoje</button><button class="btn" id="bReexpTudo">Tudo</button></div>
   </details>
 </section>
@@ -200,11 +198,25 @@ h2{font-size:20px;margin:6px 0 12px;color:var(--verde)}
 <section id="v-aj" class="hidden">
   <h2>Ajustes</h2>
   <div class="card">
-    <label class="campo"><span>Nome deste celular</span><input id="aDev" placeholder="Ex.: Celular do estoque" autocomplete="off"></label>
-    <label class="campo"><span>Equipe (um nome por linha)</span><textarea id="aNomes" rows="5"></textarea></label>
-    <label style="display:flex;align-items:center;gap:10px;min-height:44px;margin-bottom:12px"><input type="checkbox" id="aSom" style="width:24px;height:24px"> <b>Bipe ao ler a etiqueta</b></label>
-    <button class="btn pri" id="bSalvarAj">Salvar ajustes</button>
+    <b>Este aparelho</b>
+    <p class="muted" id="cfgResumo"></p>
+    <div id="cfgTrava">
+      <label class="campo"><span>Código do responsável</span><input id="aCodigo" type="password" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="4 dígitos"></label>
+      <button class="btn pri" id="bDesbloq">Desbloquear configuração</button>
+    </div>
+    <div id="cfgEdit" class="hidden">
+      <label class="campo"><span>Nome deste celular</span><input id="aDev" placeholder="Ex.: Celular do Claudio" autocomplete="off"></label>
+      <label class="campo"><span>Usuário deste aparelho</span><select id="aUser" style="width:100%;min-height:48px;border:1px solid var(--linha);border-radius:12px;padding:0 12px;font-size:16px;background:#fff"></select></label>
+      <div id="blNovoCod">
+        <label class="campo"><span id="rotNovoCod">Criar código do responsável (4 dígitos)</span><input id="aNovo1" type="password" inputmode="numeric" maxlength="8" autocomplete="off"></label>
+        <label class="campo"><span>Repita o código</span><input id="aNovo2" type="password" inputmode="numeric" maxlength="8" autocomplete="off"></label>
+      </div>
+      <div class="linha-bts"><button class="btn pri" id="bSalvarAj">Salvar e travar</button></div>
+    </div>
     <span class="muted" id="ajOk"></span>
+  </div>
+  <div class="card">
+    <label style="display:flex;align-items:center;gap:10px;min-height:44px"><input type="checkbox" id="aSom" style="width:24px;height:24px"> <b>Bipe ao ler a etiqueta</b></label>
   </div>
   <div class="card">
     <b>Conta Microsoft (envio para o OneDrive)</b>
@@ -241,6 +253,7 @@ nav .badge{position:absolute;top:6px;left:calc(50% + 6px);background:var(--erro)
 <div id="dlg" class="hidden"><div class="card"><p id="dlgTxt" style="margin-top:0"></p><div class="linha-bts"><button class="btn" id="dlgNao">Cancelar</button><button class="btn pri" id="dlgSim">Confirmar</button></div></div></div>
 
 <script src="produtos.js"></script>
+<script src="equipe.js"></script>
 <script src="jsQR.js"></script>
 <script src="msal-browser.min.js"></script>
 <script>
@@ -249,8 +262,8 @@ nav .badge{position:absolute;top:6px;left:calc(50% + 6px);background:var(--erro)
 const CHAVE = 'estoqueNutricao.v1';
 const PARAM_PRODUTO = 'r9b42fa5d7cac4fa08dc9a4ca83179f62';   // campo "Produto" do link do Forms
 const BANCADAS = ['Carne', 'Herbívoros', 'Aves', 'Primatas', 'Biotério'];
-const EQUIPE_PADRAO = ['Lucas', 'Claudio', 'Rafaela', 'Fernanda'];
-const APP_VERSAO = '2.1';
+const EQUIPE = (window.EQUIPE || []).map(s => String(s).trim()).filter(Boolean);
+const APP_VERSAO = '2.2';
 const PRODS = (window.PRODUTOS || []);
 const $ = id => document.getElementById(id);
 const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/\s+/g, ' ').trim();
@@ -260,7 +273,7 @@ const hojeISO = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d
 const idxNome = new Map(PRODS.map(p => [norm(p.n), p]));
 const idxCod = new Map(PRODS.map(p => [String(p.c).trim(), p]));
 
-let st = { dev: '', devId: '', seq: 0, nomes: EQUIPE_PADRAO.slice(), quem: '', regs: [] };
+let st = { dev: '', devId: '', seq: 0, usuario: '', regs: [] };
 function carregar() {
   try { const s = JSON.parse(localStorage.getItem(CHAVE) || 'null'); if (s && Array.isArray(s.regs)) st = Object.assign(st, s); } catch (e) {}
   if (!st.devId) { st.devId = Math.random().toString(36).slice(2, 6).toUpperCase(); salvar(); }
@@ -415,10 +428,17 @@ function abrirForm(p) {
   atual = p; mostrar('form');
   $('fProd').textContent = p.n; $('fUn').textContent = 'Contar em: ' + p.u; $('fCod').textContent = 'Código ' + p.c;
   $('fQtd').value = ''; $('fNF').value = ''; $('fData').value = hojeISO(); $('erroForm').textContent = '';
-  $('fQtd').setAttribute('inputmode', p.g ? 'decimal' : 'numeric');
-  banc = ''; quem = st.quem && st.nomes.includes(st.quem) ? st.quem : '';
+  banc = ''; $('fQuem').textContent = st.usuario || '— configure em Ajustes';
   segmento('segBanc', BANCADAS, banc, v => { banc = v; });
-  segmento('segQuem', st.nomes, quem, v => { quem = v; });
+  // Unidade do lançamento: embalagem (padrão) ou peso/volume, quando o produto tem conteúdo cadastrado
+  const opPeso = !p.g && p.e > 0;
+  unid = p.g ? 'peso' : 'emb';
+  $('blUnid').classList.toggle('hidden', !opPeso);
+  if (opPeso) {
+    const rotEmb = p.u, rotPeso = p.su;
+    segmento('segUnid', [rotEmb, rotPeso], rotEmb, v => { unid = v === rotPeso ? 'peso' : 'emb'; ajustarUnid(); });
+  }
+  ajustarUnid();
   definirMov(mov);
   document.querySelectorAll('#segMov button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === mov));
 }
@@ -435,28 +455,45 @@ function definirMov(v) {
   }
 }
 $('segMov').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; document.querySelectorAll('#segMov button').forEach(x => x.setAttribute('aria-pressed', x === b)); definirMov(b.dataset.v); });
+let unid = 'emb';
+const nomeEmb = (p, n) => { const t = (p.t || 'embalagem').toLowerCase(); return n === 1 ? t : t + 's'; };
+function ajustarUnid() {
+  if (!atual) return;
+  $('fQtd').setAttribute('inputmode', (atual.g || unid === 'peso') ? 'decimal' : 'numeric');
+  $('fQtd').placeholder = unid === 'peso' ? atual.su : (atual.t || 'emb.').toLowerCase();
+  mostrarConv();
+}
+function qtdConvertida(q) { return (unid === 'peso' && !atual.g && atual.e > 0) ? Math.round(q / atual.e * 10000) / 10000 : q; }
+function mostrarConv() {
+  const q = lerQtd(); let t = '';
+  if (unid === 'peso' && !atual.g && atual.e > 0 && !isNaN(q)) { const c = qtdConvertida(q); t = `= ${fmtQ(c)} ${nomeEmb(atual, c)} de ${fmtQ(atual.e)} ${atual.su}`; }
+  $('conv').textContent = t;
+}
 function lerQtd() { const s = $('fQtd').value.trim().replace(',', '.'); if (s === '' || !/^\d+(\.\d+)?$/.test(s)) return NaN; return parseFloat(s); }
 function mostrarQtd(n) { $('fQtd').value = String(Math.round(n * 1000) / 1000).replace('.', ','); }
-$('bMais').addEventListener('click', () => { const n = lerQtd(); mostrarQtd((isNaN(n) ? 0 : n) + 1); });
-$('bMenos').addEventListener('click', () => { const n = lerQtd(); mostrarQtd(Math.max(0, (isNaN(n) ? 0 : n) - 1)); });
+$('bMais').addEventListener('click', () => { const n = lerQtd(); mostrarQtd((isNaN(n) ? 0 : n) + 1); mostrarConv(); });
+$('fQtd').addEventListener('input', () => mostrarConv());
+$('bMenos').addEventListener('click', () => { const n = lerQtd(); mostrarQtd(Math.max(0, (isNaN(n) ? 0 : n) - 1)); mostrarConv(); });
 $('bCancelaForm').addEventListener('click', () => mostrar('inicio'));
 $('bSalvar').addEventListener('click', () => {
   const err = m => { $('erroForm').textContent = m; };
   const q = lerQtd();
   if (!st.dev) return err('Antes, dê um nome a este celular em Ajustes.');
   if (isNaN(q)) return err('Digite a quantidade (só números).');
-  if (!atual.g && Math.round(q) !== q) return err('Este produto é contado em embalagens fechadas: use número inteiro.');
+  if (!st.usuario) return err('Antes, o responsável precisa definir o usuário deste aparelho em Ajustes.');
+  if (!atual.g && unid === 'emb' && Math.round(q) !== q) return err(`Em ${nomeEmb(atual, 2)} fechad${/caixa|garrafa|lata|unidade/i.test(atual.t) ? 'a' : 'o'}s use número inteiro. Para quantidade quebrada, escolha "${atual.su}".`);
   if (mov !== 'Contagem' && q <= 0) return err('A quantidade precisa ser maior que zero.');
   if (mov === 'Saída' && !banc) return err('Escolha a bancada.');
-  if (!quem) return err('Escolha quem está lançando.');
   const agora = new Date(); const dia = $('fData').value || hojeISO();
   const ts = `${dia} ${pad(agora.getHours())}:${pad(agora.getMinutes())}:${pad(agora.getSeconds())}`;
   st.seq = (st.seq || 0) + 1;
-  const reg = { id: `APP-${st.devId}-${st.seq}`, ts, prod: atual.n, un: atual.u, cod: atual.c, qtd: q, mov, banc: mov === 'Saída' ? banc : '', nf: mov === 'Entrada' ? $('fNF').value.trim() : '', quem, exp: false };
-  st.regs.push(reg); st.quem = quem;
+  const qc = qtdConvertida(q);
+  const lanc = unid === 'peso' && !atual.g ? `${fmtQ(q)} ${atual.su}` : '';
+  const reg = { id: `APP-${st.devId}-${st.seq}`, ts, prod: atual.n, un: atual.u, cod: atual.c, qtd: qc, lanc, mov, banc: mov === 'Saída' ? banc : '', nf: mov === 'Entrada' ? $('fNF').value.trim() : '', quem: st.usuario, exp: false };
+  st.regs.push(reg);
   if (!salvar()) { st.regs.pop(); return; }
   atualizarContadores(); mostrar('inicio'); desenharHoje(); setTimeout(enviarAuto, 800);
-  aviso(`Salvo: ${reg.mov}${reg.banc ? ' – ' + reg.banc : ''} · ${fmtQ(q)} · ${atual.n}`, 'Desfazer', () => {
+  aviso(`Salvo: ${reg.mov}${reg.banc ? ' – ' + reg.banc : ''} · ${fmtQ(qc)}${lanc ? ' (' + lanc + ')' : ''} · ${atual.n}`, 'Desfazer', () => {
     const i = st.regs.findIndex(r => r.id === reg.id); if (i >= 0 && !st.regs[i].exp) { st.regs.splice(i, 1); salvar(); atualizarContadores(); desenharHoje(); aviso('Lançamento desfeito.'); }
   });
 });
@@ -466,14 +503,14 @@ const fmtQ = q => String(q).replace('.', ',');
 function linhaReg(r, apagavel) {
   const cls = r.mov === 'Saída' ? 'S' : r.mov === 'Entrada' ? 'E' : 'C';
   return `<div class="reg"><div><span class="tag ${cls}">${esc(r.mov)}${r.banc ? ' · ' + esc(r.banc) : ''}</span>${r.exp ? '<span class="tag x">exportado</span>' : ''}
-    <b>${esc(r.prod)}</b><span class="muted">${esc(fmtQ(r.qtd))} · ${esc(r.un)} · ${esc(r.ts.slice(11, 16))} · ${esc(r.quem)}${r.nf ? ' · NF ' + esc(r.nf) : ''}</span></div>
+    <b>${esc(r.prod)}</b><span class="muted">${esc(fmtQ(r.qtd))}${r.lanc ? ' (' + esc(r.lanc) + ')' : ''} · ${esc(r.un)} · ${esc(r.ts.slice(11, 16))} · ${esc(r.quem)}${r.nf ? ' · NF ' + esc(r.nf) : ''}</span></div>
     ${apagavel && !r.exp ? `<button class="del" data-id="${esc(r.id)}">Apagar</button>` : '<span></span>'}</div>`;
 }
 function desenharHoje() {
   const h = hojeISO(); const l = st.regs.filter(r => r.ts.slice(0, 10) === h).slice(-8).reverse();
   $('hojeN').textContent = st.regs.filter(r => r.ts.slice(0, 10) === h).length + ' lançamento(s)';
   $('hojeLista').innerHTML = l.length ? l.map(r => linhaReg(r, false)).join('') : 'Nenhum lançamento ainda.';
-  $('setupAviso').classList.toggle('hidden', !!st.dev);
+  $('setupAviso').classList.toggle('hidden', !!(st.dev && st.usuario));
 }
 let filtro = 'pend';
 $('segFiltro').onclick = e => { const b = e.target.closest('button'); if (!b) return; $('segFiltro').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); filtro = b.dataset.v; desenharHist(); };
@@ -498,33 +535,19 @@ $('histLista').addEventListener('click', async e => {
 });
 
 // ---------------------------------------------------------------- exportar
-// Formato de exportação: uma linha por lançamento, campos separados por ";" (a planilha separa sozinha).
-// A primeira linha começa com "#" e é só identificação (a planilha ignora).
 const limpa = s => String(s ?? '').replace(/[\t\r\n;]+/g, ' ').trim();
-function linhasTSV(regs) {
-  if (!regs.length) return '';
-  const d = new Date();
-  const cab = `# Estoque Nutrição | ${limpa(st.dev)} | ${regs.length} lançamento(s) | exportado em ${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())} | colar na aba APP da planilha`;
-  return cab + '\n' + regs.map(r => [r.id, r.ts, r.ts, '', st.dev, r.prod, r.un, fmtQ(r.qtd), r.quem, r.mov === 'Saída' ? 'Saída – ' + r.banc : r.mov, r.nf].map(limpa).join(';')).join('\n');
-}
 function pendentes() { return st.regs.filter(r => !r.exp); }
 // Arquivo para a pasta do OneDrive: cabeçalho igual ao da planilha (aba APP), campos separados por ";".
-const CAB_CSV = ['Id', 'Hora de início', 'Hora de conclusão', 'Email', 'Nome', 'Produto', 'Contar em', 'Quantidade', 'Quem lançou', 'Movimento', 'Nota fiscal'];
+const CAB_CSV = ['Id', 'Hora de início', 'Hora de conclusão', 'Email', 'Nome', 'Produto', 'Contar em', 'Quantidade', 'Quem lançou', 'Movimento', 'Nota fiscal', 'Lançado como'];
 function csvArquivo(regs) {
-  return '\ufeff' + CAB_CSV.join(';') + '\r\n' + regs.map(r => [r.id, r.ts, r.ts, '', st.dev, r.prod, r.un, fmtQ(r.qtd), r.quem, r.mov === 'Saída' ? 'Saída – ' + r.banc : r.mov, r.nf].map(limpa).join(';')).join('\r\n') + '\r\n';
+  return '\ufeff' + CAB_CSV.join(';') + '\r\n' + regs.map(r => [r.id, r.ts, r.ts, (typeof conta !== 'undefined' && conta && conta.username) || r.email || '', st.dev, r.prod, r.un, fmtQ(r.qtd), r.quem, r.mov === 'Saída' ? 'Saída – ' + r.banc : r.mov, r.nf, r.lanc || ''].map(limpa).join(';')).join('\r\n') + '\r\n';
 }
 function nomeArquivo() { const d = new Date(); return `${st.devId}_${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}.csv`; }
-function desenharExp() { const p = pendentes(); $('expN').textContent = p.length; $('prev').value = linhasTSV(p); if (typeof desenharSync === 'function') desenharSync(); }
+function desenharExp() { const p = pendentes(); $('expN').textContent = p.length; if (typeof desenharSync === 'function') desenharSync(); }
 function marcar(regs) { const ids = new Set(regs.map(r => r.id)); const t = new Date().toISOString(); st.regs.forEach(r => { if (ids.has(r.id)) { r.exp = true; r.expEm = t; } }); salvar(); atualizarContadores(); desenharExp(); }
-async function copiar(txt) {
-  try { await navigator.clipboard.writeText(txt); return true; } catch (e) {}
-  try { const ta = $('prev'); ta.value = txt; ta.closest('details').open = true; ta.select(); return document.execCommand('copy'); } catch (e) { return false; }
-}
 async function exportar(regs, como) {
   if (!regs.length) { aviso('Nada novo para exportar.'); return; }
-  const txt = linhasTSV(regs);
   let ok = false;
-  if (como === 'copiar') { ok = await copiar(txt); aviso(ok ? `${regs.length} lançamento(s) copiado(s). Cole na aba APP.` : 'Não consegui copiar. Selecione o texto em "Ver o texto" e copie.'); }
   if (como === 'compart') {
     const arq = new File([csvArquivo(regs)], nomeArquivo(), { type: 'text/csv' });
     if (navigator.canShare && navigator.canShare({ files: [arq] })) { try { await navigator.share({ files: [arq], title: 'Estoque – lançamentos' }); ok = true; } catch (e) { ok = false; } }
@@ -539,26 +562,47 @@ async function exportar(regs, como) {
   }
   if (ok && regs.some(r => !r.exp)) marcar(regs);
 }
-$('bCopiar').addEventListener('click', () => exportar(pendentes(), 'copiar'));
 $('bCompart').addEventListener('click', () => exportar(pendentes(), 'compart'));
 $('bBaixar').addEventListener('click', () => exportar(pendentes(), 'baixar'));
-$('bReexpDia').addEventListener('click', () => { const h = hojeISO(); $('prev').value = linhasTSV(st.regs.filter(r => r.ts.slice(0, 10) === h)); exportar(st.regs.filter(r => r.ts.slice(0, 10) === h), 'copiar'); });
-$('bReexpTudo').addEventListener('click', () => { $('prev').value = linhasTSV(st.regs); exportar(st.regs, 'copiar'); });
+$('bReexpDia').addEventListener('click', () => { const h = hojeISO(); enviar(true, st.regs.filter(r => r.ts.slice(0, 10) === h)); });
+$('bReexpTudo').addEventListener('click', () => enviar(true, st.regs.slice()));
 
 function atualizarContadores() { const n = pendentes().length; $('badge').textContent = n; $('badge').classList.toggle('hidden', !n); }
 
-// ---------------------------------------------------------------- ajustes
-function desenharAj() {
-  $('aDev').value = st.dev; $('aNomes').value = st.nomes.join('\n'); $('aSom').checked = st.som !== false; $('ajOk').textContent = '';
-  const n = st.regs.length;
-  $('sobre').innerHTML = `App versão ${APP_VERSAO} · cadastro de ${PRODS.length} produtos (${esc(window.PRODUTOS_VERSAO || '?')})<br>Código deste celular: <b>${esc(st.devId)}</b> · ${n} lançamento(s) guardado(s)`;
+// ---------------------------------------------------------------- ajustes (configuração travada por código do responsável)
+let desbloqueado = false;
+async function hashCod(c) {
+  try { const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('estoque-nutricao|' + c)); return Array.from(new Uint8Array(d)).map(x => x.toString(16).padStart(2, '0')).join(''); }
+  catch (e) { return 'x' + c; }
 }
-$('bSalvarAj').addEventListener('click', () => {
-  const dev = $('aDev').value.trim(); const nomes = $('aNomes').value.split('\n').map(s => s.trim()).filter(Boolean);
-  if (!dev) { $('ajOk').textContent = ' Dê um nome ao celular.'; return; }
-  if (!nomes.length) { $('ajOk').textContent = ' Coloque ao menos um nome na equipe.'; return; }
-  st.dev = dev; st.nomes = nomes; st.som = $('aSom').checked; salvar(); $('ajOk').textContent = ' Salvo.'; desenharHoje();
+function desenharAj() {
+  const temCod = !!st.admHash; const editar = !temCod || desbloqueado;
+  $('cfgResumo').innerHTML = st.dev ? `<b>${esc(st.dev)}</b> · usuário <b>${esc(st.usuario || '—')}</b>` : 'Ainda não configurado.';
+  $('cfgTrava').classList.toggle('hidden', editar); $('cfgEdit').classList.toggle('hidden', !editar);
+  $('aDev').value = st.dev; $('aUser').innerHTML = '<option value="">Escolha…</option>' + EQUIPE.map(n => `<option${n === st.usuario ? ' selected' : ''}>${esc(n)}</option>`).join('');
+  $('rotNovoCod').textContent = temCod ? 'Novo código do responsável (deixe em branco para manter)' : 'Criar código do responsável (4 dígitos)';
+  $('aNovo1').value = ''; $('aNovo2').value = ''; $('aCodigo').value = ''; $('ajOk').textContent = '';
+  $('aSom').checked = st.som !== false;
+  $('bSair').classList.toggle('hidden', !conta || !editar);
+  const n = st.regs.length;
+  $('sobre').innerHTML = `App versão ${APP_VERSAO} · cadastro de ${PRODS.length} produtos (${esc(window.PRODUTOS_VERSAO || '?')}) · equipe de ${EQUIPE.length}<br>Código deste celular: <b>${esc(st.devId)}</b> · ${n} lançamento(s) guardado(s)`;
+}
+$('bDesbloq').addEventListener('click', async () => {
+  if (await hashCod($('aCodigo').value.trim()) === st.admHash) { desbloqueado = true; desenharAj(); }
+  else { $('ajOk').textContent = ' Código incorreto.'; }
 });
+$('bSalvarAj').addEventListener('click', async () => {
+  const dev = $('aDev').value.trim(), user = $('aUser').value, c1 = $('aNovo1').value.trim(), c2 = $('aNovo2').value.trim();
+  if (!dev) { $('ajOk').textContent = ' Dê um nome ao celular.'; return; }
+  if (!user) { $('ajOk').textContent = ' Escolha o usuário deste aparelho.'; return; }
+  if (!st.admHash || c1) {
+    if (!/^\d{4,8}$/.test(c1)) { $('ajOk').textContent = ' O código precisa ter de 4 a 8 números.'; return; }
+    if (c1 !== c2) { $('ajOk').textContent = ' Os códigos não conferem.'; return; }
+    st.admHash = await hashCod(c1);
+  }
+  st.dev = dev; st.usuario = user; salvar(); desbloqueado = false; desenharAj(); desenharHoje(); aviso('Configuração salva e travada.');
+});
+$('aSom').addEventListener('change', () => { st.som = $('aSom').checked; salvar(); });
 let promptInstalar = null;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); promptInstalar = e; $('bInstalar').classList.remove('hidden'); });
 $('bInstalar').addEventListener('click', async () => { if (!promptInstalar) return; promptInstalar.prompt(); await promptInstalar.userChoice.catch(() => {}); promptInstalar = null; $('bInstalar').classList.add('hidden'); });
@@ -624,10 +668,10 @@ async function pasta(tok) {
   }
   st.od = { conta: conta.homeAccountId, drive, sub: sub.id }; salvar(); return st.od;
 }
-async function enviar(manual) {
+async function enviar(manual, lista) {
   if (enviando) return;
-  const regs = pendentes();
-  if (!regs.length) { if (manual) aviso('Nada pendente: está tudo enviado.'); desenharSync(); return; }
+  const regs = lista || pendentes();
+  if (!regs.length) { if (manual) aviso(lista ? 'Nada para enviar.' : 'Nada pendente: está tudo enviado.'); desenharSync(); return; }
   if (!navigator.onLine) { if (manual) aviso('Sem internet. O app envia sozinho quando a conexão voltar.'); desenharSync(); return; }
   if (!conta) { if (manual) entrar(); desenharSync(); return; }
   enviando = true; desenharSync();
@@ -660,7 +704,7 @@ function desenharSync() {
 }
 function desenharConta() {
   $('contaTxt').textContent = conta ? `Conectado como ${conta.username || conta.name}` : 'Não conectado. Entre para os lançamentos irem sozinhos para o OneDrive.';
-  $('bEntrar').classList.toggle('hidden', !!conta); $('bSair').classList.toggle('hidden', !conta);
+  $('bEntrar').classList.toggle('hidden', !!conta); $('bSair').classList.toggle('hidden', !conta || (!!st.admHash && !desbloqueado));
   desenharSync();
 }
 $('bEnviar').addEventListener('click', () => enviar(true));
@@ -672,7 +716,7 @@ setInterval(enviarAuto, 5 * 60 * 1000);
 iniciarConta();
 
 atualizarContadores(); desenharHoje();
-if (!st.dev) setTimeout(() => ir('aj'), 300);
+if (!st.dev || !st.usuario) setTimeout(() => ir('aj'), 300);
 }
 </script>
 </body>
