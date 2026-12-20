@@ -4,6 +4,6 @@
 window.EQUIPE = [
   "Lucas",
   "Claudio",
-  "Rafaela",
+  "Lucas Souza",
   "Fernanda",
 ];
