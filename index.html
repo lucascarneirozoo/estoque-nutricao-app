@@ -264,7 +264,7 @@ const CHAVE = 'estoqueNutricao.v1';
 const PARAM_PRODUTO = 'r9b42fa5d7cac4fa08dc9a4ca83179f62';   // campo "Produto" do link do Forms
 const BANCADAS = ['Carne', 'Herbívoros', 'Aves', 'Primatas', 'Biotério'];
 const EQUIPE = (window.EQUIPE || []).map(s => String(s).trim()).filter(Boolean);
-const APP_VERSAO = '2.5';
+const APP_VERSAO = '2.5.1';
 const PRODS = (window.PRODUTOS || []);
 const $ = id => document.getElementById(id);
 const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/\s+/g, ' ').trim();
@@ -620,7 +620,7 @@ function desenharAj() {
   $('aSom').checked = st.som !== false;
   $('bSair').classList.toggle('hidden', !conta || !editar);
   const n = st.regs.length;
-  $('sobre').innerHTML = `App versão ${APP_VERSAO} · cadastro de ${PRODS.length} produtos (${esc(window.PRODUTOS_VERSAO || '?')}) · equipe de ${EQUIPE.length}<br>Código deste celular: <b>${esc(st.devId)}</b> · ${n} lançamento(s) guardado(s)`;
+  $('sobre').innerHTML = `App versão ${APP_VERSAO} · cadastro de ${PRODS.length} produtos (${esc(window.PRODUTOS_VERSAO || '?')}) · equipe de ${EQUIPE.length}<br>Código deste celular: <b>${esc(st.devId)}</b> · ${n} lançamento(s) guardado(s)<br>Endereço: ${esc(location.origin + location.pathname)}`;
 }
 $('bDesbloq').addEventListener('click', async () => {
   if (await hashCod($('aCodigo').value.trim()) === st.admHash) { desbloqueado = true; desenharAj(); }
@@ -662,7 +662,10 @@ const SUBPASTA = 'Lancamentos app';
 const ESCOPOS = ['Files.ReadWrite.All'];
 const GRAPH = 'https://graph.microsoft.com/v1.0';
 let pca = null, conta = null, enviando = false, precisaEntrar = false;
-const redirect = location.origin + location.pathname.replace(/index\.html$/, '');
+// Endereço oficial registrado no Entra. Usado sempre que o app roda no GitHub Pages,
+// mesmo se aberto por um link com maiúsculas, sem barra final ou com index.html.
+const ENDERECO_OFICIAL = 'https://lucascarneirozoo.github.io/estoque-nutricao-app/';
+const redirect = location.hostname.endsWith('github.io') ? ENDERECO_OFICIAL : location.origin + location.pathname.replace(/index\.html$/, '');
 
 async function iniciarConta() {
   if (!window.msal || !window.isSecureContext) return;
