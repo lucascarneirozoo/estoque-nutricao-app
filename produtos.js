@@ -680,13 +680,13 @@ window.PRODUTOS = [
 {
 "c": "006683",
 "n": "PET MILK",
-"u": "Frasco",
+"u": "Frasco 0,3 kg",
 "g": false,
 "t": "Frasco",
-"e": 0,
-"su": "fr",
+"e": 0.3,
+"su": "kg",
 "v": true,
-"s": 0.3
+"s": 1
 },
 {
 "c": "001557",
@@ -735,13 +735,13 @@ window.PRODUTOS = [
 {
 "c": "0013799",
 "n": "RAÇÃO FARELADA PARA AVES",
-"u": "kg",
-"g": true,
-"t": "",
-"e": 0,
+"u": "Saco 20 kg",
+"g": false,
+"t": "Saco",
+"e": 20,
 "su": "kg",
 "v": true,
-"s": 60
+"s": 3
 },
 {
 "c": "001297",
@@ -796,7 +796,7 @@ window.PRODUTOS = [
 "e": 15.0,
 "su": "kg",
 "v": true,
-"s": 195.6667
+"s": 196
 },
 {
 "c": "015444",
