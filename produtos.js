@@ -295,13 +295,13 @@ window.PRODUTOS = [
 {
 "c": "005260",
 "n": "FENO PARA CAMA",
-"u": "Fardo",
+"u": "Fardo 10 kg",
 "g": false,
 "t": "Fardo",
-"e": 0,
+"e": 10,
 "su": "kg",
 "v": true,
-"s": 0
+"s": -60
 },
 {
 "c": "001391",
@@ -576,7 +576,7 @@ window.PRODUTOS = [
 "e": 6.0,
 "su": "kg",
 "v": true,
-"s": 2.1667
+"s": 2
 },
 {
 "c": "018510",
@@ -867,13 +867,13 @@ window.PRODUTOS = [
 {
 "c": "001324",
 "n": "RAÇÃO PARA FLAMINGO ZOOFEED",
-"u": "Saco 12 kg",
-"g": false,
-"t": "Saco",
-"e": 12,
+"u": "kg",
+"g": true,
+"t": "",
+"e": 0,
 "su": "kg",
 "v": true,
-"s": 44.5
+"s": 534
 },
 {
 "c": "001551",
@@ -906,7 +906,7 @@ window.PRODUTOS = [
 "e": 5.0,
 "su": "kg",
 "v": true,
-"s": 5
+"s": 1
 },
 {
 "c": "001329",
