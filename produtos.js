@@ -1,7 +1,9 @@
-// Cadastro gerado da planilha de estoque. Atualizado em 2026-12-21
+// Cadastro gerado da planilha de estoque. Atualizado em 2026-12-22
 // c=código n=nome u=contar em g=granel t=tipo de embalagem e=conteúdo da embalagem su=unidade do sistema v=controla validade
-// s=saldo inicial do ciclo (contagem de SALDO_INICIAL_DATA), na unidade "contar em"
-window.PRODUTOS_VERSAO = "2026-12-21";
+// s=saldo inicial, na unidade "contar em": contagem de SALDO_INICIAL_DATA menos as saídas de 01 a 21/12/2026,
+//   que foram lançadas à mão na aba SAÍDAS da planilha (não relançar essas saídas pelo app).
+//   SALDO_INICIAL_DATA continua em 01/12 para que entradas de dezembro lançadas com data retroativa sejam somadas.
+window.PRODUTOS_VERSAO = "2026-12-22";
 window.SALDO_INICIAL_DATA = "2026-12-01";
 window.PRODUTOS = [
 {
@@ -24,7 +26,7 @@ window.PRODUTOS = [
 "e": 0,
 "su": "kg",
 "v": true,
-"s": 13.3
+"s": 10
 },
 {
 "c": "001615",
@@ -35,7 +37,7 @@ window.PRODUTOS = [
 "e": 0.5,
 "su": "kg",
 "v": true,
-"s": 65
+"s": 62
 },
 {
 "c": "001349",
@@ -46,7 +48,7 @@ window.PRODUTOS = [
 "e": 0.5,
 "su": "kg",
 "v": true,
-"s": 3
+"s": 2
 },
 {
 "c": "005311",
@@ -68,7 +70,7 @@ window.PRODUTOS = [
 "e": 0,
 "su": "rl",
 "v": false,
-"s": 8
+"s": 4
 },
 {
 "c": "005312",
@@ -79,7 +81,7 @@ window.PRODUTOS = [
 "e": 0,
 "su": "rl",
 "v": false,
-"s": 12
+"s": 9
 },
 {
 "c": "001474",
@@ -90,7 +92,7 @@ window.PRODUTOS = [
 "e": 0,
 "su": "kg",
 "v": true,
-"s": 1
+"s": 0
 },
 {
 "c": "001431",
@@ -101,7 +103,7 @@ window.PRODUTOS = [
 "e": 0,
 "su": "kg",
 "v": true,
-"s": 18
+"s": 14
 },
 {
 "c": "001387",
@@ -112,7 +114,7 @@ window.PRODUTOS = [
 "e": 0,
 "su": "kg",
 "v": true,
-"s": 24
+"s": 15
 },
 {
 "c": "001368",
@@ -123,7 +125,7 @@ window.PRODUTOS = [
 "e": 0,
 "su": "kg",
 "v": true,
-"s": 32.548
+"s": 22.548
 },
 {
 "c": "001378",
@@ -134,7 +136,7 @@ window.PRODUTOS = [
 "e": 0,
 "su": "kg",
 "v": true,
-"s": 7.5
+"s": 2.5
 },
 {
 "c": "001548",
@@ -145,7 +147,7 @@ window.PRODUTOS = [
 "e": 0,
 "su": "un",
 "v": true,
-"s": 620
+"s": 260
 },
 {
 "c": "001340",
@@ -167,7 +169,7 @@ window.PRODUTOS = [
 "e": 0,
 "su": "kg",
 "v": true,
-"s": 281.336
+"s": 134.336
 },
 {
 "c": "001402",
@@ -178,7 +180,7 @@ window.PRODUTOS = [
 "e": 0,
 "su": "un",
 "v": true,
-"s": 34
+"s": 29
 },
 {
 "c": "001546",
@@ -233,7 +235,7 @@ window.PRODUTOS = [
 "e": 0,
 "su": "kg",
 "v": true,
-"s": 186.805
+"s": -398.195
 },
 {
 "c": "001798",
@@ -255,7 +257,7 @@ window.PRODUTOS = [
 "e": 0,
 "su": "kg",
 "v": true,
-"s": 32
+"s": 28
 },
 {
 "c": "001556",
@@ -277,7 +279,7 @@ window.PRODUTOS = [
 "e": 20.0,
 "su": "kg",
 "v": true,
-"s": 47
+"s": -90
 },
 {
 "c": "001343",
@@ -288,18 +290,18 @@ window.PRODUTOS = [
 "e": 10.0,
 "su": "kg",
 "v": true,
-"s": 83
+"s": -15
 },
 {
 "c": "005260",
 "n": "FENO PARA CAMA",
-"u": "Fardo",
+"u": "Fardo 10 kg",
 "g": false,
 "t": "Fardo",
-"e": 0,
+"e": 10,
 "su": "kg",
 "v": true,
-"s": 0
+"s": -60
 },
 {
 "c": "001391",
@@ -332,7 +334,7 @@ window.PRODUTOS = [
 "e": 0,
 "su": "kg",
 "v": true,
-"s": 336.657
+"s": 25.657
 },
 {
 "c": "001518",
@@ -343,7 +345,7 @@ window.PRODUTOS = [
 "e": 0,
 "su": "kg",
 "v": true,
-"s": 113.942
+"s": 24.942
 },
 {
 "c": "001358",
@@ -365,7 +367,7 @@ window.PRODUTOS = [
 "e": 1.0,
 "su": "kg",
 "v": true,
-"s": 3
+"s": 2
 },
 {
 "c": "001382",
@@ -376,7 +378,7 @@ window.PRODUTOS = [
 "e": 5.0,
 "su": "kg",
 "v": true,
-"s": 7
+"s": 6
 },
 {
 "c": "001559",
@@ -387,7 +389,7 @@ window.PRODUTOS = [
 "e": 30.0,
 "su": "kg",
 "v": true,
-"s": 12
+"s": -11
 },
 {
 "c": "001560",
@@ -398,7 +400,7 @@ window.PRODUTOS = [
 "e": 0,
 "su": "sc",
 "v": true,
-"s": 0
+"s": -1
 },
 {
 "c": "001553",
@@ -409,7 +411,7 @@ window.PRODUTOS = [
 "e": 20.0,
 "su": "kg",
 "v": true,
-"s": 7
+"s": 1
 },
 {
 "c": "001508",
@@ -420,7 +422,7 @@ window.PRODUTOS = [
 "e": 40.0,
 "su": "kg",
 "v": true,
-"s": 18
+"s": -85
 },
 {
 "c": "017123",
@@ -442,7 +444,7 @@ window.PRODUTOS = [
 "e": 0,
 "su": "kg",
 "v": true,
-"s": 12.4
+"s": 10
 },
 {
 "c": "001408",
@@ -475,7 +477,7 @@ window.PRODUTOS = [
 "e": 1.0,
 "su": "kg",
 "v": true,
-"s": 2
+"s": 1
 },
 {
 "c": "001372",
@@ -486,7 +488,7 @@ window.PRODUTOS = [
 "e": 0,
 "su": "kg",
 "v": true,
-"s": 4
+"s": 2
 },
 {
 "c": "001502",
@@ -497,7 +499,7 @@ window.PRODUTOS = [
 "e": 0,
 "su": "kg",
 "v": true,
-"s": 30
+"s": -1.5
 },
 {
 "c": "006831",
@@ -508,7 +510,7 @@ window.PRODUTOS = [
 "e": 22.67,
 "su": "kg",
 "v": true,
-"s": 46
+"s": -12
 },
 {
 "c": "015424",
@@ -519,7 +521,7 @@ window.PRODUTOS = [
 "e": 22.67,
 "su": "kg",
 "v": true,
-"s": 1
+"s": -2
 },
 {
 "c": "016879",
@@ -541,7 +543,7 @@ window.PRODUTOS = [
 "e": 1.0,
 "su": "lt",
 "v": true,
-"s": 6
+"s": 5
 },
 {
 "c": "001414",
@@ -552,7 +554,7 @@ window.PRODUTOS = [
 "e": 1.2,
 "su": "lt",
 "v": true,
-"s": 2
+"s": 1.5833
 },
 {
 "c": "001463",
@@ -574,7 +576,7 @@ window.PRODUTOS = [
 "e": 6.0,
 "su": "kg",
 "v": true,
-"s": 3
+"s": 2
 },
 {
 "c": "018510",
@@ -585,7 +587,7 @@ window.PRODUTOS = [
 "e": 0,
 "su": "kg",
 "v": true,
-"s": 6
+"s": 0
 },
 {
 "c": "001503",
@@ -596,7 +598,7 @@ window.PRODUTOS = [
 "e": 0,
 "su": "kg",
 "v": true,
-"s": 380
+"s": 158
 },
 {
 "c": "001371",
@@ -607,7 +609,7 @@ window.PRODUTOS = [
 "e": 0,
 "su": "kg",
 "v": true,
-"s": 12.9
+"s": 10
 },
 {
 "c": "001308",
@@ -618,7 +620,7 @@ window.PRODUTOS = [
 "e": 0,
 "su": "kg",
 "v": true,
-"s": 5
+"s": 0
 },
 {
 "c": "013513",
@@ -640,7 +642,7 @@ window.PRODUTOS = [
 "e": 0,
 "su": "kg",
 "v": true,
-"s": 150
+"s": 81
 },
 {
 "c": "013141",
@@ -651,7 +653,7 @@ window.PRODUTOS = [
 "e": 0.3,
 "su": "kg",
 "v": true,
-"s": 4
+"s": 0
 },
 {
 "c": "001505",
@@ -662,7 +664,7 @@ window.PRODUTOS = [
 "e": 0,
 "su": "kg",
 "v": true,
-"s": 523
+"s": 199
 },
 {
 "c": "001528",
@@ -673,7 +675,7 @@ window.PRODUTOS = [
 "e": 0,
 "su": "kg",
 "v": true,
-"s": 624
+"s": 364
 },
 {
 "c": "006683",
@@ -684,7 +686,7 @@ window.PRODUTOS = [
 "e": 0,
 "su": "fr",
 "v": true,
-"s": 0
+"s": -2.3333
 },
 {
 "c": "001557",
@@ -750,7 +752,7 @@ window.PRODUTOS = [
 "e": 15.0,
 "su": "kg",
 "v": true,
-"s": 4
+"s": 1
 },
 {
 "c": "001307",
@@ -761,7 +763,7 @@ window.PRODUTOS = [
 "e": 15.0,
 "su": "kg",
 "v": true,
-"s": 19
+"s": 16
 },
 {
 "c": "001339",
@@ -783,7 +785,7 @@ window.PRODUTOS = [
 "e": 12.0,
 "su": "kg",
 "v": true,
-"s": 31
+"s": 25
 },
 {
 "c": "001296",
@@ -794,7 +796,7 @@ window.PRODUTOS = [
 "e": 15.0,
 "su": "kg",
 "v": true,
-"s": 187
+"s": -71
 },
 {
 "c": "015444",
@@ -816,7 +818,7 @@ window.PRODUTOS = [
 "e": 0.8,
 "su": "und",
 "v": true,
-"s": 6
+"s": 5
 },
 {
 "c": "001305",
@@ -827,7 +829,7 @@ window.PRODUTOS = [
 "e": 20.0,
 "su": "kg",
 "v": true,
-"s": 11
+"s": 4
 },
 {
 "c": "001552",
@@ -849,7 +851,7 @@ window.PRODUTOS = [
 "e": 10.1,
 "su": "kg",
 "v": true,
-"s": 1
+"s": 0
 },
 {
 "c": "001300",
@@ -865,13 +867,13 @@ window.PRODUTOS = [
 {
 "c": "001324",
 "n": "RAÇÃO PARA FLAMINGO ZOOFEED",
-"u": "Saco 12 kg",
-"g": false,
-"t": "Saco",
-"e": 12,
+"u": "kg",
+"g": true,
+"t": "",
+"e": 0,
 "su": "kg",
 "v": true,
-"s": 68
+"s": 534
 },
 {
 "c": "001551",
@@ -904,7 +906,7 @@ window.PRODUTOS = [
 "e": 5.0,
 "su": "kg",
 "v": true,
-"s": 6
+"s": 1
 },
 {
 "c": "001329",
@@ -915,7 +917,7 @@ window.PRODUTOS = [
 "e": 15.0,
 "su": "kg",
 "v": true,
-"s": 16
+"s": 12
 },
 {
 "c": "001330",
@@ -926,7 +928,7 @@ window.PRODUTOS = [
 "e": 11.33,
 "su": "kg",
 "v": true,
-"s": 3
+"s": 1
 },
 {
 "c": "001338",
@@ -937,7 +939,7 @@ window.PRODUTOS = [
 "e": 5.0,
 "su": "kg",
 "v": true,
-"s": 4
+"s": 0
 },
 {
 "c": "001328",
@@ -970,7 +972,7 @@ window.PRODUTOS = [
 "e": 12.0,
 "su": "kg",
 "v": true,
-"s": 23
+"s": 15
 },
 {
 "c": "001333",
@@ -981,7 +983,7 @@ window.PRODUTOS = [
 "e": 10.0,
 "su": "kg",
 "v": true,
-"s": 22
+"s": 18
 },
 {
 "c": "001322",
@@ -992,7 +994,7 @@ window.PRODUTOS = [
 "e": 12.0,
 "su": "kg",
 "v": true,
-"s": 12
+"s": 8
 },
 {
 "c": "015217",
@@ -1003,7 +1005,7 @@ window.PRODUTOS = [
 "e": 20.0,
 "su": "kg",
 "v": true,
-"s": 6
+"s": -18
 },
 {
 "c": "001295",
@@ -1014,7 +1016,7 @@ window.PRODUTOS = [
 "e": 25.0,
 "su": "kg",
 "v": true,
-"s": 57
+"s": 28
 },
 {
 "c": "013182",
@@ -1025,7 +1027,7 @@ window.PRODUTOS = [
 "e": 5.0,
 "su": "kg",
 "v": true,
-"s": 4
+"s": 3
 },
 {
 "c": "001323",
@@ -1036,7 +1038,7 @@ window.PRODUTOS = [
 "e": 12.0,
 "su": "kg",
 "v": true,
-"s": 7
+"s": 3
 },
 {
 "c": "001316",
@@ -1047,7 +1049,7 @@ window.PRODUTOS = [
 "e": 12.0,
 "su": "kg",
 "v": true,
-"s": 6
+"s": 0
 },
 {
 "c": "001321",
@@ -1069,7 +1071,7 @@ window.PRODUTOS = [
 "e": 20.0,
 "su": "kg",
 "v": true,
-"s": 5
+"s": -9
 },
 {
 "c": "001302",
@@ -1091,7 +1093,7 @@ window.PRODUTOS = [
 "e": 0,
 "su": "lt",
 "v": true,
-"s": 110
+"s": 67
 },
 {
 "c": "001442",
@@ -1135,7 +1137,7 @@ window.PRODUTOS = [
 "e": 30.0,
 "su": "kg",
 "v": true,
-"s": 5
+"s": 3
 },
 {
 "c": "001445",
@@ -1146,7 +1148,7 @@ window.PRODUTOS = [
 "e": 10.0,
 "su": "kg",
 "v": true,
-"s": 9
+"s": 3
 },
 {
 "c": "001446",
@@ -1168,7 +1170,7 @@ window.PRODUTOS = [
 "e": 0,
 "su": "kg",
 "v": true,
-"s": 119
+"s": 64
 },
 {
 "c": "016377",
@@ -1190,7 +1192,7 @@ window.PRODUTOS = [
 "e": 0.1,
 "su": "kg",
 "v": true,
-"s": 4
+"s": 2
 },
 {
 "c": "009075",
@@ -1201,7 +1203,7 @@ window.PRODUTOS = [
 "e": 0,
 "su": "kg",
 "v": true,
-"s": 59
+"s": 56
 },
 {
 "c": "014420",
@@ -1212,7 +1214,7 @@ window.PRODUTOS = [
 "e": 0,
 "su": "kg",
 "v": true,
-"s": 4.07
+"s": 2.96
 },
 {
 "c": "001507",
@@ -1223,7 +1225,7 @@ window.PRODUTOS = [
 "e": 0,
 "su": "kg",
 "v": true,
-"s": 15
+"s": 6
 },
 {
 "c": "001417",
@@ -1245,6 +1247,6 @@ window.PRODUTOS = [
 "e": 0.25,
 "su": "lt",
 "v": true,
-"s": 53
+"s": 51
 }
 ];
