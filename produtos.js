@@ -1,8 +1,8 @@
 // Cadastro gerado da planilha de estoque. Atualizado em 2026-12-22
 // c=código n=nome u=contar em g=granel t=tipo de embalagem e=conteúdo da embalagem su=unidade do sistema v=controla validade
-// s=saldo inicial, na unidade "contar em": contagem de SALDO_INICIAL_DATA menos as saídas de 01 a 21/12/2026,
-//   que foram lançadas à mão na aba SAÍDAS da planilha (não relançar essas saídas pelo app).
-//   SALDO_INICIAL_DATA continua em 01/12 para que entradas de dezembro lançadas com data retroativa sejam somadas.
+// s=saldo inicial, na unidade "contar em": marco zero de 22/12/2026 = contagem de SALDO_INICIAL_DATA
+//   + entradas − saídas de 01 a 21/12/2026, lançadas à mão nas abas ENTRADAS e SAÍDAS da planilha (não relançar pelo app).
+//   SALDO_INICIAL_DATA continua em 01/12 para o app e a planilha somarem os mesmos lançamentos do app.
 window.PRODUTOS_VERSAO = "2026-12-22";
 window.SALDO_INICIAL_DATA = "2026-12-01";
 window.PRODUTOS = [
@@ -26,7 +26,7 @@ window.PRODUTOS = [
 "e": 0,
 "su": "kg",
 "v": true,
-"s": 10
+"s": 15
 },
 {
 "c": "001615",
@@ -147,7 +147,7 @@ window.PRODUTOS = [
 "e": 0,
 "su": "un",
 "v": true,
-"s": 260
+"s": 1060
 },
 {
 "c": "001340",
@@ -180,7 +180,7 @@ window.PRODUTOS = [
 "e": 0,
 "su": "un",
 "v": true,
-"s": 29
+"s": 39
 },
 {
 "c": "001546",
@@ -202,7 +202,7 @@ window.PRODUTOS = [
 "e": 0.2,
 "su": "kg",
 "v": true,
-"s": 4
+"s": 5
 },
 {
 "c": "005838",
@@ -235,7 +235,7 @@ window.PRODUTOS = [
 "e": 0,
 "su": "kg",
 "v": true,
-"s": -398.195
+"s": 124.805
 },
 {
 "c": "001798",
@@ -279,7 +279,7 @@ window.PRODUTOS = [
 "e": 20.0,
 "su": "kg",
 "v": true,
-"s": -90
+"s": 130.5
 },
 {
 "c": "001343",
@@ -290,7 +290,7 @@ window.PRODUTOS = [
 "e": 10.0,
 "su": "kg",
 "v": true,
-"s": -15
+"s": 232
 },
 {
 "c": "005260",
@@ -301,7 +301,7 @@ window.PRODUTOS = [
 "e": 10,
 "su": "kg",
 "v": true,
-"s": -60
+"s": 0
 },
 {
 "c": "001391",
@@ -389,7 +389,7 @@ window.PRODUTOS = [
 "e": 30.0,
 "su": "kg",
 "v": true,
-"s": -11
+"s": 24
 },
 {
 "c": "001560",
@@ -400,7 +400,7 @@ window.PRODUTOS = [
 "e": 0,
 "su": "sc",
 "v": true,
-"s": -1
+"s": 0
 },
 {
 "c": "001553",
@@ -411,7 +411,7 @@ window.PRODUTOS = [
 "e": 20.0,
 "su": "kg",
 "v": true,
-"s": 1
+"s": 16
 },
 {
 "c": "001508",
@@ -422,7 +422,7 @@ window.PRODUTOS = [
 "e": 40.0,
 "su": "kg",
 "v": true,
-"s": -85
+"s": 99
 },
 {
 "c": "017123",
@@ -477,7 +477,7 @@ window.PRODUTOS = [
 "e": 1.0,
 "su": "kg",
 "v": true,
-"s": 1
+"s": 2
 },
 {
 "c": "001372",
@@ -499,7 +499,7 @@ window.PRODUTOS = [
 "e": 0,
 "su": "kg",
 "v": true,
-"s": -1.5
+"s": 58.5
 },
 {
 "c": "006831",
@@ -510,7 +510,7 @@ window.PRODUTOS = [
 "e": 22.67,
 "su": "kg",
 "v": true,
-"s": -12
+"s": 73
 },
 {
 "c": "015424",
@@ -521,7 +521,7 @@ window.PRODUTOS = [
 "e": 22.67,
 "su": "kg",
 "v": true,
-"s": -2
+"s": 3
 },
 {
 "c": "016879",
@@ -554,7 +554,7 @@ window.PRODUTOS = [
 "e": 1.2,
 "su": "lt",
 "v": true,
-"s": 1.5833
+"s": 2.4166
 },
 {
 "c": "001463",
@@ -587,7 +587,7 @@ window.PRODUTOS = [
 "e": 0,
 "su": "kg",
 "v": true,
-"s": 0
+"s": 66
 },
 {
 "c": "001503",
@@ -609,7 +609,7 @@ window.PRODUTOS = [
 "e": 0,
 "su": "kg",
 "v": true,
-"s": 10
+"s": 20
 },
 {
 "c": "001308",
@@ -686,7 +686,7 @@ window.PRODUTOS = [
 "e": 0,
 "su": "fr",
 "v": true,
-"s": -2.3333
+"s": 0.3
 },
 {
 "c": "001557",
@@ -735,13 +735,13 @@ window.PRODUTOS = [
 {
 "c": "0013799",
 "n": "RAÇÃO FARELADA PARA AVES",
-"u": "Pacote",
-"g": false,
-"t": "Pacote",
+"u": "kg",
+"g": true,
+"t": "",
 "e": 0,
 "su": "kg",
 "v": true,
-"s": 0
+"s": 60
 },
 {
 "c": "001297",
@@ -752,7 +752,7 @@ window.PRODUTOS = [
 "e": 15.0,
 "su": "kg",
 "v": true,
-"s": 1
+"s": 23
 },
 {
 "c": "001307",
@@ -763,7 +763,7 @@ window.PRODUTOS = [
 "e": 15.0,
 "su": "kg",
 "v": true,
-"s": 16
+"s": 30
 },
 {
 "c": "001339",
@@ -796,7 +796,7 @@ window.PRODUTOS = [
 "e": 15.0,
 "su": "kg",
 "v": true,
-"s": -71
+"s": 195.6667
 },
 {
 "c": "015444",
@@ -829,7 +829,7 @@ window.PRODUTOS = [
 "e": 20.0,
 "su": "kg",
 "v": true,
-"s": 4
+"s": 17
 },
 {
 "c": "001552",
@@ -851,7 +851,7 @@ window.PRODUTOS = [
 "e": 10.1,
 "su": "kg",
 "v": true,
-"s": 0
+"s": 1
 },
 {
 "c": "001300",
@@ -862,7 +862,7 @@ window.PRODUTOS = [
 "e": 7.5,
 "su": "kg",
 "v": true,
-"s": 28
+"s": 32
 },
 {
 "c": "001324",
@@ -873,7 +873,7 @@ window.PRODUTOS = [
 "e": 0,
 "su": "kg",
 "v": true,
-"s": 534
+"s": 549
 },
 {
 "c": "001551",
@@ -895,7 +895,7 @@ window.PRODUTOS = [
 "e": 0,
 "su": "kg",
 "v": true,
-"s": 80
+"s": 120
 },
 {
 "c": "005363",
@@ -917,7 +917,7 @@ window.PRODUTOS = [
 "e": 15.0,
 "su": "kg",
 "v": true,
-"s": 12
+"s": 22
 },
 {
 "c": "001330",
@@ -928,7 +928,7 @@ window.PRODUTOS = [
 "e": 11.33,
 "su": "kg",
 "v": true,
-"s": 1
+"s": 4
 },
 {
 "c": "001338",
@@ -939,7 +939,7 @@ window.PRODUTOS = [
 "e": 5.0,
 "su": "kg",
 "v": true,
-"s": 0
+"s": 24
 },
 {
 "c": "001328",
@@ -972,7 +972,7 @@ window.PRODUTOS = [
 "e": 12.0,
 "su": "kg",
 "v": true,
-"s": 15
+"s": 39
 },
 {
 "c": "001333",
@@ -983,7 +983,7 @@ window.PRODUTOS = [
 "e": 10.0,
 "su": "kg",
 "v": true,
-"s": 18
+"s": 30
 },
 {
 "c": "001322",
@@ -994,7 +994,7 @@ window.PRODUTOS = [
 "e": 12.0,
 "su": "kg",
 "v": true,
-"s": 8
+"s": 11
 },
 {
 "c": "015217",
@@ -1005,7 +1005,7 @@ window.PRODUTOS = [
 "e": 20.0,
 "su": "kg",
 "v": true,
-"s": -18
+"s": 24
 },
 {
 "c": "001295",
@@ -1016,7 +1016,7 @@ window.PRODUTOS = [
 "e": 25.0,
 "su": "kg",
 "v": true,
-"s": 28
+"s": 88
 },
 {
 "c": "013182",
@@ -1038,7 +1038,7 @@ window.PRODUTOS = [
 "e": 12.0,
 "su": "kg",
 "v": true,
-"s": 3
+"s": 6
 },
 {
 "c": "001316",
@@ -1049,7 +1049,7 @@ window.PRODUTOS = [
 "e": 12.0,
 "su": "kg",
 "v": true,
-"s": 0
+"s": 17
 },
 {
 "c": "001321",
@@ -1060,7 +1060,7 @@ window.PRODUTOS = [
 "e": 5.0,
 "su": "kg",
 "v": true,
-"s": 4
+"s": 6
 },
 {
 "c": "001290",
@@ -1071,7 +1071,7 @@ window.PRODUTOS = [
 "e": 20.0,
 "su": "kg",
 "v": true,
-"s": -9
+"s": 21
 },
 {
 "c": "001302",
@@ -1082,7 +1082,7 @@ window.PRODUTOS = [
 "e": 0.156,
 "su": "kg",
 "v": true,
-"s": 26
+"s": 36
 },
 {
 "c": "007033",
@@ -1093,7 +1093,7 @@ window.PRODUTOS = [
 "e": 0,
 "su": "lt",
 "v": true,
-"s": 67
+"s": 147
 },
 {
 "c": "001442",
@@ -1148,7 +1148,7 @@ window.PRODUTOS = [
 "e": 10.0,
 "su": "kg",
 "v": true,
-"s": 3
+"s": 13
 },
 {
 "c": "001446",
@@ -1159,7 +1159,7 @@ window.PRODUTOS = [
 "e": 20.0,
 "su": "kg",
 "v": true,
-"s": 2
+"s": 3
 },
 {
 "c": "001506",
@@ -1170,7 +1170,7 @@ window.PRODUTOS = [
 "e": 0,
 "su": "kg",
 "v": true,
-"s": 64
+"s": 129
 },
 {
 "c": "016377",
@@ -1203,7 +1203,7 @@ window.PRODUTOS = [
 "e": 0,
 "su": "kg",
 "v": true,
-"s": 56
+"s": 116
 },
 {
 "c": "014420",
@@ -1214,7 +1214,7 @@ window.PRODUTOS = [
 "e": 0,
 "su": "kg",
 "v": true,
-"s": 2.96
+"s": 5.18
 },
 {
 "c": "001507",
@@ -1247,6 +1247,6 @@ window.PRODUTOS = [
 "e": 0.25,
 "su": "lt",
 "v": true,
-"s": 51
+"s": 115
 }
 ];
