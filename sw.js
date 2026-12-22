@@ -1,6 +1,6 @@
 // Service worker: guarda o app no celular para funcionar sem internet.
 // Ao publicar uma versão nova, mude o número abaixo.
-const VERSAO = 'estoque-v14';
+const VERSAO = 'estoque-v15';
 const ARQUIVOS = ['./', 'index.html', 'jsQR.js', 'produtos.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'logo.png', 'msal-browser.min.js', 'equipe.js'];
 
 self.addEventListener('install', e => {
