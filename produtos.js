@@ -1087,11 +1087,11 @@ window.PRODUTOS = [
 {
 "c": "007033",
 "n": "RAÇÃO ÚMIDA PARA GATOS",
-"u": "Garrafa",
+"u": "Lata 0,29 kg",
 "g": false,
-"t": "Garrafa",
-"e": 0,
-"su": "lt",
+"t": "Lata",
+"e": 0.29,
+"su": "kg",
 "v": true,
 "s": 147
 },
