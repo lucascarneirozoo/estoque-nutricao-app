@@ -300,7 +300,7 @@ const CHAVE = 'estoqueNutricao.v1';
 const PARAM_PRODUTO = 'r9b42fa5d7cac4fa08dc9a4ca83179f62';   // campo "Produto" do link do Forms
 const BANCADAS = ['Carne', 'Herbívoros', 'Aves', 'Primatas', 'Biotério'];
 const EQUIPE = (window.EQUIPE || []).map(s => String(s).trim()).filter(Boolean);
-const APP_VERSAO = '2.12';
+const APP_VERSAO = '2.13';
 const PRODS = (window.PRODUTOS || []);
 const $ = id => document.getElementById(id);
 const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/\s+/g, ' ').trim();
@@ -310,6 +310,10 @@ const hojeISO = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d
 const MAX_FUTURO = 5;   // dias à frente permitidos (ex.: carrinho separado para o dia seguinte)
 const isoMais = n => { const d = new Date(); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
 const horaLocal = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+// Validade aceita: até 3 anos para trás (produto vencido achado na contagem) e 10 para a frente. Fora disso, é erro de digitação.
+const VAL_ANTES = 3, VAL_DEPOIS = 10;
+const brData = iso => iso.split('-').reverse().join('/');
+function validadeEstranha(iso) { const a = +iso.slice(0, 4), h = new Date().getFullYear(); return !/^\d{4}-\d\d-\d\d$/.test(iso) || a < h - VAL_ANTES || a > h + VAL_DEPOIS; }
 const diasAte = iso => Math.round((new Date(iso + 'T12:00') - new Date(hojeISO() + 'T12:00')) / 864e5);
 const dm = iso => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
 const DIAS_SEM = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
@@ -512,7 +516,8 @@ function montarUnid() {
 }
 function avisoValidade() {
   const v = $('fVal').value; let t = '';
-  if (v) { const dias = Math.round((new Date(v + 'T12:00') - new Date(hojeISO() + 'T12:00')) / 864e5); t = dias < 0 ? `Atenção: vencido há ${-dias} dia(s).` : dias <= 30 ? `Atenção: vence em ${dias} dia(s).` : ''; }
+  if (v && validadeEstranha(v)) t = `Confira a validade: ${brData(v)}. Digite o ano com 4 números.`;
+  else if (v) { const dias = Math.round((new Date(v + 'T12:00') - new Date(hojeISO() + 'T12:00')) / 864e5); t = dias < 0 ? `Atenção: vencido há ${-dias} dia(s).` : dias <= 30 ? `Atenção: vence em ${dias} dia(s).` : ''; }
   $('avisoVal').textContent = t;
 }
 const nomeEmb = (p, n) => { const t = (p.t || 'embalagem').toLowerCase(); return n === 1 ? t : t + 's'; };
@@ -556,7 +561,9 @@ $('bSalvar').addEventListener('click', async () => {
   if (mov === 'Saída' && !banc) return err('Escolha a bancada.');
   const pedeVal = atual.v !== false && (mov === 'Entrada' || mov === 'Contagem');
   if (pedeVal && q > 0 && !$('fVal').value) return err(mov === 'Contagem' ? 'Informe a validade mais próxima encontrada na prateleira.' : 'Informe a validade do produto recebido.');
+  if (pedeVal && $('fVal').value && validadeEstranha($('fVal').value)) return err(`A validade ${brData($('fVal').value)} parece errada. Confira o dia e o ano, com 4 números (ex.: ${new Date().getFullYear() + 1}).`);
   const agora = new Date(); const dia = $('fData').value || hojeISO();
+  if (dia < CICLO_INICIO || dia.length !== 10) return err(`A data do lançamento, ${brData(dia)}, parece errada. O controle começou em ${brData(CICLO_INICIO)}. Confira o dia e o ano.`);
   const nDias = diasAte(dia);
   if (nDias > MAX_FUTURO) return err(`A data está ${nDias} dias à frente. O limite é ${MAX_FUTURO} dias. Confira o dia e o ano.`);
   if (nDias > 0 && !(await confirmar(`Lançamento para ${textoData(dia)}. É isso mesmo?`))) return;
