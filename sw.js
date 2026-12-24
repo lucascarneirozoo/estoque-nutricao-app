@@ -1,15 +1,15 @@
 // Service worker: guarda o app no celular para funcionar sem internet.
 // Ao publicar uma versão nova, mude o número abaixo.
-const VERSAO = 'estoque-v16';
+const VERSAO = 'estoque-v17';
 const ARQUIVOS = ['./', 'index.html', 'jsQR.js', 'produtos.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'logo.png', 'msal-browser.min.js', 'equipe.js'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(VERSAO).then(c => c.addAll(ARQUIVOS)));
+  e.waitUntil(caches.open(VERSAO).then(c => c.addAll(ARQUIVOS.map(a => new Request(a, { cache: 'reload' })))));
 });
 
 self.addEventListener('activate', e => {
   e.waitUntil(
-    caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSAO).map(k => caches.delete(k))))
+    caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('estoque-') && k !== VERSAO).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });

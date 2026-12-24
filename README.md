@@ -31,6 +31,12 @@ Publicado em: https://lucascarneirozoo.github.io/estoque-nutricao-app/ (GitHub P
 ## Envio automático (OneDrive)
 O app entra com a conta Microsoft (registro no Entra: `08079724-bb68-4a8b-8cf7-5fa77964af9a`, contas organizacionais e pessoais, permissão delegada `Files.ReadWrite.All`) e grava um arquivo `.csv` por envio na subpasta **Lancamentos app** da pasta compartilhada (`PASTA_LINK` em `index.html`). A planilha lê essa subpasta pelo Power Query (Dados ▸ Atualizar tudo). Para migrar para o OneDrive do Zoo, troque `PASTA_LINK` e o caminho da consulta na planilha.
 
+**Um arquivo por mês:** uma vez por dia, cada celular junta os próprios arquivos em um só por mês (`<código do celular>_AAAA-MM.csv`). Os pequenos só vão para a lixeira do OneDrive depois de conferir que todas as linhas estão no arquivo do mês. Nenhum celular mexe nos arquivos de outro. Não apague o `000_modelo_nao_apagar.csv`.
+
+**Regras iguais no app e na planilha:**
+- `Hora de início` é quando foi lançado; `Hora de conclusão` é o dia do movimento. Saída lançada para dias à frente já saiu do estoque físico: diante da contagem, vale a hora em que foi lançada.
+- Lançamento desfeito continua com o mesmo `Id` e o movimento `Desfeito – …`, e deixa de contar em qualquer arquivo onde apareça.
+
 ## Formato de exportação
 Primeira linha começando com `#` (identificação). Depois, uma linha por lançamento, campos separados por `;`:
 `Id;Hora de início;Hora de conclusão;Email da conta Microsoft;Nome do celular;Produto;Contar em;Quantidade (já convertida para a unidade de contagem);Quem lançou;Movimento;Nota fiscal;Lançado como;Validade (AAAA-MM-DD)`
