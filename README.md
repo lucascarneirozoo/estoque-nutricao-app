@@ -33,6 +33,10 @@ O app entra com a conta Microsoft (registro no Entra: `08079724-bb68-4a8b-8cf7-5
 
 **Um arquivo por mês:** uma vez por dia, cada celular junta os próprios arquivos em um só por mês (`<código do celular>_AAAA-MM.csv`). Os pequenos só vão para a lixeira do OneDrive depois de conferir que todas as linhas estão no arquivo do mês. Nenhum celular mexe nos arquivos de outro. Não apague o `000_modelo_nao_apagar.csv`.
 
+**Faixa "lançamentos não enviados":** aparece no alto quando algo está parado no celular (envio falhou, login vencido, sem internet ou mais de 1 minuto de espera). Vermelha: tocar para enviar. Amarela: falta internet. Um envio travado é abandonado depois de 45 segundos e pode ser repetido, porque o mesmo `Id` conta uma vez só.
+
+**Nota fiscal:** nas entradas sem número, o app pergunta uma vez ("Digitar a nota" ou "Sem nota") e nunca impede de salvar. Sem nota, o campo vai em branco.
+
 **Regras iguais no app e na planilha:**
 - `Hora de início` é quando foi lançado; `Hora de conclusão` é o dia do movimento. Saída lançada para dias à frente já saiu do estoque físico: diante da contagem, vale a hora em que foi lançada.
 - Lançamento desfeito continua com o mesmo `Id` e o movimento `Desfeito – …`, e deixa de contar em qualquer arquivo onde apareça.

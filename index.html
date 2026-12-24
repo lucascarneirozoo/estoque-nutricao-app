@@ -25,19 +25,28 @@ button{cursor:pointer}
 <body>
 
 <style>
-header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:3px solid var(--oliva);padding:calc(env(safe-area-inset-top) + 8px) 14px 8px;display:flex;align-items:center;gap:10px}
+header{background:#fff;border-bottom:3px solid var(--oliva);padding:calc(env(safe-area-inset-top) + 8px) 14px 8px;display:flex;align-items:center;gap:10px}
 header img{height:34px}
 header .tit{flex:1;font-weight:700;color:var(--verde);line-height:1.1}
 header .tit small{display:block;font-weight:500;color:var(--oliva);font-size:12px}
 .pill{font-size:12px;font-weight:700;border-radius:99px;padding:4px 10px;white-space:nowrap}
 .pill.on{background:#DCEFD9;color:var(--ok)}
 .pill.off{background:#F3E3C3;color:#7A5200}
+#topo{position:sticky;top:0;z-index:5}
+#faixa{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;border:0;padding:10px 16px;text-align:left;background:var(--erro);color:#fff}
+#faixa svg{width:28px;height:28px;flex:none}
+#faixa b{display:block;font-size:18px;line-height:1.25}
+#faixa span span{display:block;font-size:15px;line-height:1.3}
+#faixa.espera{background:var(--ambar);color:#4A3300}
 </style>
+<div id="topo">
 <header>
   <img src="logo.png" alt="Zoo São Paulo">
   <div class="tit">Estoque<small>Nutrição Animal</small></div>
   <span id="rede" class="pill on">Online</span>
 </header>
+<button id="faixa" class="hidden"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17v.1"/></svg><span role="status"><b id="faixaTit"></b><span id="faixaTxt"></span></span></button>
+</div>
 <nav>
   <button data-v="lancar" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>Lançar</button>
   <button data-v="est"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 12l9 4 9-4M3 17l9 4 9-4"/></svg>Estoque</button>
@@ -136,7 +145,7 @@ h2{font-size:20px;margin:6px 0 12px;color:var(--verde)}
       <button data-v="Contagem" aria-pressed="false">Contagem</button>
     </div>
     <div id="blBanc"><div class="rot">Bancada</div><div class="seg c5" id="segBanc"></div></div>
-    <div id="blNF" class="hidden"><div class="rot">Nota fiscal <span class="muted">(opcional)</span></div><input id="fNF" inputmode="numeric" autocomplete="off"></div>
+    <div id="blNF" class="hidden"><div class="rot">Nota fiscal <span class="muted">(se tiver)</span></div><input id="fNF" inputmode="numeric" autocomplete="off"></div>
     <div id="avisoCont" class="aviso hidden" style="margin-top:12px"></div>
     <div id="blUnid"><div class="rot">Lançar em</div><div class="seg" id="segUnid" style="grid-template-columns:repeat(2,minmax(0,1fr))"></div></div>
     <div class="rot" id="rotQtd">Quantidade</div>
@@ -300,7 +309,7 @@ const CHAVE = 'estoqueNutricao.v1';
 const PARAM_PRODUTO = 'r9b42fa5d7cac4fa08dc9a4ca83179f62';   // campo "Produto" do link do Forms
 const BANCADAS = ['Carne', 'Herbívoros', 'Aves', 'Primatas', 'Biotério'];
 const EQUIPE = (window.EQUIPE || []).map(s => String(s).trim()).filter(Boolean);
-const APP_VERSAO = '2.13';
+const APP_VERSAO = '2.14';
 const PRODS = (window.PRODUTOS || []);
 const $ = id => document.getElementById(id);
 const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/\s+/g, ' ').trim();
@@ -338,6 +347,7 @@ const VIEWS = { lancar: 'v-lancar', est: 'v-est', hist: 'v-hist', exp: 'v-exp', 
 function ir(v) {
   pararCamera();
   for (const [k, id] of Object.entries(VIEWS)) $(id).classList.toggle('hidden', k !== v);
+  desenharFaixa();
   document.querySelectorAll('nav button').forEach(b => { if (b.dataset.v === v) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   if (v === 'lancar') mostrar('inicio');
   if (v === 'hist') desenharHist();
@@ -347,7 +357,7 @@ function ir(v) {
   scrollTo(0, 0);
 }
 document.querySelectorAll('nav button').forEach(b => b.addEventListener('click', () => ir(b.dataset.v)));
-function mostrar(parte) { for (const p of ['inicio', 'scan', 'busca', 'form']) $(p).classList.toggle('hidden', p !== parte); }
+function mostrar(parte) { for (const p of ['inicio', 'scan', 'busca', 'form']) $(p).classList.toggle('hidden', p !== parte); desenharFaixa(); }
 
 // ---------------------------------------------------------------- rede e avisos
 function rede() { const on = navigator.onLine; $('rede').textContent = on ? 'Online' : 'Sem internet'; $('rede').className = 'pill ' + (on ? 'on' : 'off'); }
@@ -358,9 +368,9 @@ function aviso(txt, botao, acao) {
   $('toastBtn').onclick = () => { $('toast').classList.add('hidden'); acao && acao(); };
   $('toast').classList.remove('hidden'); clearTimeout(tToast); tToast = setTimeout(() => $('toast').classList.add('hidden'), botao ? 6000 : 3000);
 }
-function confirmar(txt) {
+function confirmar(txt, sim = 'Confirmar', nao = 'Cancelar') {
   return new Promise(res => {
-    $('dlgTxt').textContent = txt; $('dlg').classList.remove('hidden');
+    $('dlgTxt').textContent = txt; $('dlgSim').textContent = sim; $('dlgNao').textContent = nao; $('dlg').classList.remove('hidden');
     $('dlgSim').onclick = () => { $('dlg').classList.add('hidden'); res(true); };
     $('dlgNao').onclick = () => { $('dlg').classList.add('hidden'); res(false); };
   });
@@ -562,6 +572,10 @@ $('bSalvar').addEventListener('click', async () => {
   const pedeVal = atual.v !== false && (mov === 'Entrada' || mov === 'Contagem');
   if (pedeVal && q > 0 && !$('fVal').value) return err(mov === 'Contagem' ? 'Informe a validade mais próxima encontrada na prateleira.' : 'Informe a validade do produto recebido.');
   if (pedeVal && $('fVal').value && validadeEstranha($('fVal').value)) return err(`A validade ${brData($('fVal').value)} parece errada. Confira o dia e o ano, com 4 números (ex.: ${new Date().getFullYear() + 1}).`);
+  // Lembra da nota, mas nunca impede a entrada: às vezes ela vai direto para o financeiro.
+  if (mov === 'Entrada' && !$('fNF').value.trim() && await confirmar('Esta entrada está sem o número da nota fiscal. Se a nota não veio com o produto, toque em "Sem nota".', 'Digitar a nota', 'Sem nota')) {
+    $('fNF').scrollIntoView({ block: 'center' }); $('fNF').focus(); return;
+  }
   const agora = new Date(); const dia = $('fData').value || hojeISO();
   if (dia < CICLO_INICIO || dia.length !== 10) return err(`A data do lançamento, ${brData(dia)}, parece errada. O controle começou em ${brData(CICLO_INICIO)}. Confira o dia e o ano.`);
   const nDias = diasAte(dia);
@@ -670,7 +684,7 @@ $('bBaixar').addEventListener('click', () => exportar(pendentes(), 'baixar'));
 $('bReexpDia').addEventListener('click', () => { const h = hojeISO(); enviar(true, st.regs.filter(r => r.ts.slice(0, 10) === h)); });
 $('bReexpTudo').addEventListener('click', () => enviar(true, st.regs.slice()));
 
-function atualizarContadores() { const n = pendentes().length; $('badge').textContent = n; $('badge').classList.toggle('hidden', !n); }
+function atualizarContadores() { const n = pendentes().length; $('badge').textContent = n; $('badge').classList.toggle('hidden', !n); desenharFaixa(); }
 
 // ---------------------------------------------------------------- ajustes (configuração travada por código do responsável)
 let desbloqueado = false;
@@ -729,14 +743,14 @@ const PASTA_LINK = 'https://1drv.ms/f/c/ba31e598bb7f2c19/IgCmqIlPVR-GRI2TUxSASnl
 const SUBPASTA = 'Lancamentos app';
 const ESCOPOS = ['Files.ReadWrite.All'];
 const GRAPH = 'https://graph.microsoft.com/v1.0';
-let pca = null, conta = null, enviando = false, precisaEntrar = false;
+let pca = null, conta = null, enviando = false, precisaEntrar = false, contaLida = false;
 // Endereço oficial registrado no Entra. Usado sempre que o app roda no GitHub Pages,
 // mesmo se aberto por um link com maiúsculas, sem barra final ou com index.html.
 const ENDERECO_OFICIAL = 'https://lucascarneirozoo.github.io/estoque-nutricao-app/';
 const redirect = location.hostname.endsWith('github.io') ? ENDERECO_OFICIAL : location.origin + location.pathname.replace(/index\.html$/, '');
 
 async function iniciarConta() {
-  if (!window.msal || !window.isSecureContext) return;
+  if (!window.msal || !window.isSecureContext) { contaLida = true; desenharSync(); return; }
   try {
     pca = new msal.PublicClientApplication({ auth: { clientId: CLIENT_ID, authority: 'https://login.microsoftonline.com/common', redirectUri: redirect, postLogoutRedirectUri: redirect, navigateToLoginRequestUrl: false }, cache: { cacheLocation: 'localStorage' } });
     await pca.initialize();
@@ -745,13 +759,23 @@ async function iniciarConta() {
     conta = pca.getActiveAccount() || pca.getAllAccounts()[0] || null;
     if (conta) pca.setActiveAccount(conta);
   } catch (e) { console.warn('login', e); }
-  desenharConta(); enviarAuto();
+  contaLida = true; desenharConta(); enviarAuto();
   if (velho(2)) setTimeout(() => sincronizarEstoque(false), 2500);
 }
 async function token() {
   if (!pca || !conta) return null;
   try { const r = await pca.acquireTokenSilent({ scopes: ESCOPOS, account: conta }); precisaEntrar = false; return r.accessToken; }
-  catch (e) { precisaEntrar = true; return null; }
+  catch (e) {
+    if (SEM_REDE.test(e.errorCode || '')) throw e;   // internet fraca: o login continua valendo
+    precisaEntrar = true; return null;
+  }
+}
+const SEM_REDE = /network|request_failed|timeout|timed_out/i;
+// Internet que "trava" deixaria o envio preso para sempre: depois do prazo, conta como falha e tenta de novo.
+// Se o arquivo chegou mesmo assim, o repetido tem o mesmo Id e conta uma vez só.
+const PRAZO_ENVIO = 45000;
+function comPrazo(promessa) {
+  let t; return Promise.race([promessa, new Promise((_, nao) => { t = setTimeout(() => nao(new Error('tempo esgotado')), PRAZO_ENVIO); })]).finally(() => clearTimeout(t));
 }
 function entrar() {
   if (!pca) { aviso('Conecte-se à internet para entrar.'); return; }
@@ -776,19 +800,19 @@ async function pasta(tok) {
   st.od = { conta: conta.homeAccountId, drive, sub: sub.id }; salvar(); return st.od;
 }
 async function enviar(manual, lista) {
-  if (enviando) return;
+  if (enviando) { if (manual) aviso('Enviando…'); return; }
   const regs = lista || pendentes();
   if (!regs.length) { if (manual) aviso(lista ? 'Nada para enviar.' : 'Nada pendente: está tudo enviado.'); desenharSync(); return; }
   if (!navigator.onLine) { if (manual) aviso('Sem internet. O app envia sozinho quando a conexão voltar.'); desenharSync(); return; }
   if (!conta) { if (manual) entrar(); desenharSync(); return; }
   enviando = true; desenharSync();
   try {
-    const tok = await token();
+    const tok = await comPrazo(token());
     if (!tok) { if (manual) entrar(); return; }
-    const p = await pasta(tok);
+    const p = await comPrazo(pasta(tok));
     const nome = nomeArquivo(), corpo = csvArquivo(regs), desfAntes = new Set(regs.filter(r => r.desf).map(r => r.id));
     regs.forEach(r => { r.tent = true; }); salvar();
-    await graph(tok, `/drives/${p.drive}/items/${p.sub}:/${encodeURIComponent(nome)}:/content?@microsoft.graph.conflictBehavior=rename`, { method: 'PUT', headers: { 'Content-Type': 'text/csv' }, body: corpo });
+    await comPrazo(graph(tok, `/drives/${p.drive}/items/${p.sub}:/${encodeURIComponent(nome)}:/content?@microsoft.graph.conflictBehavior=rename`, { method: 'PUT', headers: { 'Content-Type': 'text/csv' }, body: corpo }));
     marcar(regs, desfAntes); st.ultEnvio = new Date().toISOString(); st.erroEnvio = ''; salvar();
     if (manual) aviso(`${regs.length} lançamento(s) enviado(s) para o OneDrive.`);
     setTimeout(() => sincronizarEstoque(false), 1500);
@@ -810,7 +834,26 @@ function desenharSync() {
   else t = n ? `${n} aguardando envio` : `Tudo enviado${st.ultEnvio ? ' · último envio ' + hm(st.ultEnvio) : ''}`;
   $('syncTxt').textContent = t; $('syncMini').textContent = t;
   $('bEntrar2').classList.toggle('hidden', !!conta);
+  desenharFaixa();
 }
+// Faixa no alto: lançamento que não saiu do celular. O envio normal leva poucos segundos e não a mostra.
+// Vermelha quando depende de um toque; amarela quando só falta internet.
+const ESPERA_ENVIO = 60000;
+function desenharFaixa() {
+  const p = pendentes(), n = p.length;
+  const lancando = !$('v-lancar').classList.contains('hidden') && $('inicio').classList.contains('hidden');   // não atrapalha quem está preenchendo
+  const parado = p.some(r => Date.now() - new Date((r.desf || horaLanc(r)).replace(' ', 'T')).getTime() > ESPERA_ENVIO);
+  const semRede = !navigator.onLine, semConta = !conta || precisaEntrar;
+  const mostra = n > 0 && contaLida && !lancando && (semRede || semConta || !!st.erroEnvio || parado);
+  $('faixa').classList.toggle('hidden', !mostra); $('syncMini').classList.toggle('hidden', mostra);
+  if (!mostra) return;
+  $('faixa').classList.toggle('espera', semRede);
+  $('faixaTit').textContent = n === 1 ? '1 lançamento não enviado' : `${n} lançamentos não enviados`;
+  $('faixaTxt').textContent = enviando ? 'Enviando…' : semRede ? 'Sem internet. Quando ela voltar, abra o app para enviar.' : semConta ? 'Toque para entrar na conta e enviar.' : 'Toque para enviar.';
+}
+$('faixa').addEventListener('click', () => enviar(true));
+addEventListener('online', desenharFaixa); addEventListener('offline', desenharFaixa);
+setInterval(desenharFaixa, 15000);
 function desenharConta() {
   $('contaTxt').textContent = conta ? `Conectado como ${conta.username || conta.name}` : 'Não conectado. Entre para os lançamentos irem sozinhos para o OneDrive.';
   $('bEntrar').classList.toggle('hidden', !!conta); $('bSair').classList.toggle('hidden', !conta || (!!st.admHash && !desbloqueado));
