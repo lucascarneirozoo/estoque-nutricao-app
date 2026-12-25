@@ -43,6 +43,7 @@ header .tit small{display:block;font-weight:500;color:var(--oliva);font-size:12p
 <header>
   <img src="logo.png" alt="Zoo São Paulo">
   <div class="tit">Estoque<small>Nutrição Animal</small></div>
+  <a id="bInicio" class="btn hidden" href="../dietas-nutricao-app/inicio.html" style="display:inline-flex;align-items:center;text-decoration:none;color:inherit">Início</a>
   <span id="rede" class="pill on">Online</span>
 </header>
 <button id="faixa" class="hidden"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17v.1"/></svg><span role="status"><b id="faixaTit"></b><span id="faixaTxt"></span></span></button>
@@ -309,7 +310,7 @@ const CHAVE = 'estoqueNutricao.v1';
 const PARAM_PRODUTO = 'r9b42fa5d7cac4fa08dc9a4ca83179f62';   // campo "Produto" do link do Forms
 const BANCADAS = ['Carne', 'Herbívoros', 'Aves', 'Primatas', 'Biotério'];
 const EQUIPE = (window.EQUIPE || []).map(s => String(s).trim()).filter(Boolean);
-const APP_VERSAO = '2.14';
+const APP_VERSAO = '2.15';
 const PRODS = (window.PRODUTOS || []);
 const $ = id => document.getElementById(id);
 const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/\s+/g, ' ').trim();
@@ -341,6 +342,31 @@ function salvar() {
 }
 carregar();
 try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
+
+// ---------------------------------------------------------------- perfis
+// Quem tem perfil é definido no app de dietas (Configurações ▸ Pessoas e perfis), que grava ARQ_PERFIS na pasta "Controle Estoque": { pessoas: { "Nome": "rt" } }.
+// Só a contagem depende dele: fica com o responsável técnico e o líder. Sem perfil, ou sem o arquivo, o app faz tudo, como sempre.
+const ARQ_PERFIS = 'Perfis do estoque.json', CHAVE_PERFIS = 'estoqueNutricao.perfis';
+const NOMES_PERFIL = { rt: 'Responsável técnico', formulador: 'Formulador', lider: 'Líder', preparador: 'Preparador de alimentos' };
+let perfis = {};
+try { perfis = (JSON.parse(localStorage.getItem(CHAVE_PERFIS) || 'null') || {}).pessoas || {}; } catch (e) {}
+const daAba = k => { try { return sessionStorage.getItem(k) || ''; } catch (e) { return ''; } };
+// "verComo": o responsável experimentando outro perfil, escolhido no app de dietas. Vale só na aba em que ele está.
+function meuPerfil() {
+  const v = daAba('verComo'); if (NOMES_PERFIL[v]) return v;
+  const n = Object.keys(perfis).find(x => norm(x) === norm(st.usuario)); return st.usuario && NOMES_PERFIL[perfis[n]] ? perfis[n] : '';
+}
+const podeContar = () => ['', 'rt', 'lider'].includes(meuPerfil());
+async function lerPerfis(tok) {
+  try {
+    const raiz = await graph(tok, `/shares/${idCompartilhamento(PASTA_LINK)}/driveItem`);
+    let txt = '{}';
+    try { const i = await graph(tok, `/drives/${raiz.parentReference.driveId}/items/${raiz.id}:/${encodeURIComponent(ARQ_PERFIS)}`); txt = await baixarTexto(tok, { drive: raiz.parentReference.driveId }, i); }
+    catch (e) { if (e.status !== 404) throw e; }
+    const p = JSON.parse(txt).pessoas || {}; if (typeof p !== 'object') return;
+    perfis = p; localStorage.setItem(CHAVE_PERFIS, JSON.stringify({ pessoas: p }));
+  } catch (e) { console.warn('perfis', e); }   // sem conseguir ler, vale o último que chegou
+}
 
 // ---------------------------------------------------------------- navegação
 const VIEWS = { lancar: 'v-lancar', est: 'v-est', hist: 'v-hist', exp: 'v-exp', aj: 'v-aj' };
@@ -485,6 +511,8 @@ function segmento(id, itens, valor, onSel) {
 function abrirForm(p) {
   if (!p) return;
   atual = p; mostrar('form');
+  const contar = podeContar(); document.querySelector('#segMov [data-v=Contagem]').classList.toggle('hidden', !contar); $('segMov').style.gridTemplateColumns = contar ? '' : 'repeat(2,minmax(0,1fr))';
+  if (!contar && mov === 'Contagem') mov = 'Saída';
   $('fProd').textContent = p.n; $('fUn').textContent = 'Contar em: ' + p.u; $('fCod').textContent = 'Código ' + p.c;
   $('fQtd').value = ''; $('fNF').value = ''; $('fVal').value = ''; $('fData').value = hojeISO(); $('fData').max = isoMais(MAX_FUTURO); $('avisoData').textContent = ''; $('erroForm').textContent = '';
   banc = ''; $('fQuem').textContent = st.usuario || '— configure em Ajustes';
@@ -694,7 +722,7 @@ async function hashCod(c) {
 }
 function desenharAj() {
   const temCod = !!st.admHash; const editar = !temCod || desbloqueado;
-  $('cfgResumo').innerHTML = st.dev ? `<b>${esc(st.dev)}</b> · usuário <b>${esc(st.usuario || '—')}</b>` : 'Ainda não configurado.';
+  $('cfgResumo').innerHTML = st.dev ? `<b>${esc(st.dev)}</b> · usuário <b>${esc(st.usuario || '—')}</b>${meuPerfil() ? ' · ' + esc(NOMES_PERFIL[meuPerfil()]) : ''}` : 'Ainda não configurado.';
   $('cfgTrava').classList.toggle('hidden', editar); $('cfgEdit').classList.toggle('hidden', !editar);
   $('aDev').value = st.dev; $('aUser').innerHTML = '<option value="">Escolha…</option>' + EQUIPE.map(n => `<option${n === st.usuario ? ' selected' : ''}>${esc(n)}</option>`).join('');
   $('rotNovoCod').textContent = temCod ? 'Novo código do responsável (deixe em branco para manter)' : 'Criar código do responsável (4 dígitos)';
@@ -928,7 +956,7 @@ async function sincronizarEstoque(manual) {
     const trab = async () => { while (k < baixar.length) { const i = baixar[k++]; arqs[i.id] = { m: i.lastModifiedDateTime, r: lerCSV(await baixarTexto(tok, p, i)) }; feitos++; if (baixar.length > 10) { progresso = `Baixando lançamentos… ${feitos} de ${baixar.length}`; desenharEstoqueStatus(); } } };
     await Promise.all(Array.from({ length: Math.min(6, baixar.length) }, trab));
     nuvem = { em: inicio, sub: p.sub, arqs }; salvarNuvem();
-    depois = () => juntarMeses(tok, p, itens);
+    depois = () => { lerPerfis(tok); juntarMeses(tok, p, itens); };
     if (manual) aviso('Estoque atualizado.');
   } catch (e) {
     console.warn('estoque', e);
@@ -1105,6 +1133,7 @@ recalcularEstoque();
 
 iniciarConta();
 
+$('bInicio').classList.toggle('hidden', !daAba('temInicio') && !daAba('verComo'));
 atualizarContadores(); desenharHoje();
 if (!st.dev || !st.usuario) setTimeout(() => ir('aj'), 300);
 }
