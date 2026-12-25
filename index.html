@@ -73,6 +73,7 @@ h2{font-size:20px;margin:6px 0 12px;color:var(--verde)}
 <main>
 
 <!-- ============ LANÇAR ============ -->
+<section id="v-fora" class="hidden"><div class="card" style="text-align:center"><h2>O seu perfil usa só o Preparo</h2><p>As fichas do dia ficam lá.</p><a class="btn" style="display:inline-flex;align-items:center;text-decoration:none;color:inherit" href="../dietas-nutricao-app/preparo.html">Abrir o Preparo</a></div></section>
 <section id="v-lancar">
   <div id="setupAviso" class="aviso hidden">Primeiro uso: o responsável precisa configurar este aparelho em <b>Ajustes</b> (nome e usuário).</div>
 
@@ -344,18 +345,21 @@ carregar();
 try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
 
 // ---------------------------------------------------------------- perfis
-// Quem tem perfil é definido no app de dietas (Configurações ▸ Pessoas e perfis), que grava ARQ_PERFIS na pasta "Controle Estoque": { pessoas: { "Nome": "rt" } }.
-// Só a contagem depende dele: fica com o responsável técnico e o líder. Sem perfil, ou sem o arquivo, o app faz tudo, como sempre.
+// Quem tem perfil é definido no app de dietas (Configurações ▸ Pessoas e perfis), que grava ARQ_PERFIS na pasta "Controle Estoque": { pessoas: { "Nome": "rt" }, nomes: { "Nome": "Nome completo" } }.
+// "Nome" é o da equipe (equipe.js), que vai nos lançamentos e não muda. O nome completo só aparece na tela, no lugar dele.
+// A contagem fica com o responsável técnico e o líder. O preparador não usa o Estoque, só o Preparo. Sem perfil, ou sem o arquivo, o app faz tudo, como sempre.
 const ARQ_PERFIS = 'Perfis do estoque.json', CHAVE_PERFIS = 'estoqueNutricao.perfis';
 const NOMES_PERFIL = { rt: 'Responsável técnico', formulador: 'Formulador', lider: 'Líder', preparador: 'Preparador de alimentos' };
-let perfis = {};
-try { perfis = (JSON.parse(localStorage.getItem(CHAVE_PERFIS) || 'null') || {}).pessoas || {}; } catch (e) {}
+let perfis = {}, nomes = {};
+try { const g = JSON.parse(localStorage.getItem(CHAVE_PERFIS) || 'null') || {}; perfis = g.pessoas || {}; nomes = g.nomes || {}; } catch (e) {}
+const nomeDe = n => { const k = Object.keys(nomes).find(x => norm(x) === norm(n || '')); return k && typeof nomes[k] === 'string' && nomes[k] || n; };
 const daAba = k => { try { return sessionStorage.getItem(k) || ''; } catch (e) { return ''; } };
 // "verComo": o responsável experimentando outro perfil, escolhido no app de dietas. Vale só na aba em que ele está.
 function meuPerfil() {
   const v = daAba('verComo'); if (NOMES_PERFIL[v]) return v;
   const n = Object.keys(perfis).find(x => norm(x) === norm(st.usuario)); return st.usuario && NOMES_PERFIL[perfis[n]] ? perfis[n] : '';
 }
+const semEstoque = () => meuPerfil() === 'preparador';
 const podeContar = () => ['', 'rt', 'lider'].includes(meuPerfil());
 async function lerPerfis(tok) {
   try {
@@ -363,14 +367,24 @@ async function lerPerfis(tok) {
     let txt = '{}';
     try { const i = await graph(tok, `/drives/${raiz.parentReference.driveId}/items/${raiz.id}:/${encodeURIComponent(ARQ_PERFIS)}`); txt = await baixarTexto(tok, { drive: raiz.parentReference.driveId }, i); }
     catch (e) { if (e.status !== 404) throw e; }
-    const p = JSON.parse(txt).pessoas || {}; if (typeof p !== 'object') return;
-    perfis = p; localStorage.setItem(CHAVE_PERFIS, JSON.stringify({ pessoas: p }));
+    const g = JSON.parse(txt), p = g.pessoas || {}, nn = g.nomes || {}; if (typeof p !== 'object' || typeof nn !== 'object') return;
+    perfis = p; nomes = nn; localStorage.setItem(CHAVE_PERFIS, JSON.stringify({ pessoas: p, nomes: nn })); desenharPerfil(); desenharHoje();
   } catch (e) { console.warn('perfis', e); }   // sem conseguir ler, vale o último que chegou
 }
 
 // ---------------------------------------------------------------- navegação
 const VIEWS = { lancar: 'v-lancar', est: 'v-est', hist: 'v-hist', exp: 'v-exp', aj: 'v-aj' };
+// O que muda na tela inteira conforme o perfil. O botão Início aparece no computador; no celular, o Estoque abre direto, como sempre.
+let foraDoPerfil = false;
+function desenharPerfil() {
+  const fora = semEstoque();
+  $('bInicio').classList.toggle('hidden', fora || !(daAba('temInicio') || matchMedia('(hover:hover) and (pointer:fine)').matches));
+  $('v-fora').classList.toggle('hidden', !fora);
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('hidden', fora && b.dataset.v !== 'aj'));
+  if (fora !== foraDoPerfil) { foraDoPerfil = fora; ir('lancar'); }
+}
 function ir(v) {
+  if (foraDoPerfil && v !== 'aj') v = '';
   pararCamera();
   for (const [k, id] of Object.entries(VIEWS)) $(id).classList.toggle('hidden', k !== v);
   desenharFaixa();
@@ -515,7 +529,7 @@ function abrirForm(p) {
   if (!contar && mov === 'Contagem') mov = 'Saída';
   $('fProd').textContent = p.n; $('fUn').textContent = 'Contar em: ' + p.u; $('fCod').textContent = 'Código ' + p.c;
   $('fQtd').value = ''; $('fNF').value = ''; $('fVal').value = ''; $('fData').value = hojeISO(); $('fData').max = isoMais(MAX_FUTURO); $('avisoData').textContent = ''; $('erroForm').textContent = '';
-  banc = ''; $('fQuem').textContent = st.usuario || '— configure em Ajustes';
+  banc = ''; $('fQuem').textContent = nomeDe(st.usuario) || '— configure em Ajustes';
   segmento('segBanc', BANCADAS, banc, v => { banc = v; });
   // Unidade do lançamento: embalagem (padrão) ou peso/volume, quando o produto tem conteúdo cadastrado
   opPeso = !p.g && p.e > 0;
@@ -641,7 +655,7 @@ const fmtQ = q => String(q).replace('.', ',');
 function linhaReg(r) {
   const cls = r.mov === 'Saída' ? 'S' : r.mov === 'Entrada' ? 'E' : 'C';
   return `<div class="reg${r.desf ? ' desf' : ''}"><div><span class="tag ${cls}">${esc(r.mov)}${r.banc ? ' · ' + esc(r.banc) : ''}</span>${r.desf ? '<span class="tag x">desfeito</span>' : r.exp ? '<span class="tag x">enviado</span>' : ''}
-    <b>${esc(r.prod)}</b><span class="muted">${esc(fmtQ(r.qtd))}${r.lanc ? ' (' + esc(r.lanc) + ')' : ''} · ${esc(r.un)} · ${esc(r.ts.slice(11, 16))} · ${esc(r.quem)}${r.nf ? ' · NF ' + esc(r.nf) : ''}${r.val ? ' · val. ' + esc(r.val.slice(8, 10) + '/' + r.val.slice(5, 7) + '/' + r.val.slice(2, 4)) : ''}</span></div>
+    <b>${esc(r.prod)}</b><span class="muted">${esc(fmtQ(r.qtd))}${r.lanc ? ' (' + esc(r.lanc) + ')' : ''} · ${esc(r.un)} · ${esc(r.ts.slice(11, 16))} · ${esc(nomeDe(r.quem))}${r.nf ? ' · NF ' + esc(r.nf) : ''}${r.val ? ' · val. ' + esc(r.val.slice(8, 10) + '/' + r.val.slice(5, 7) + '/' + r.val.slice(2, 4)) : ''}</span></div>
     ${r.desf ? '<span></span>' : `<button class="del" data-id="${esc(r.id)}">Desfazer</button>`}</div>`;
 }
 function desenharHoje() {
@@ -722,9 +736,9 @@ async function hashCod(c) {
 }
 function desenharAj() {
   const temCod = !!st.admHash; const editar = !temCod || desbloqueado;
-  $('cfgResumo').innerHTML = st.dev ? `<b>${esc(st.dev)}</b> · usuário <b>${esc(st.usuario || '—')}</b>${meuPerfil() ? ' · ' + esc(NOMES_PERFIL[meuPerfil()]) : ''}` : 'Ainda não configurado.';
+  $('cfgResumo').innerHTML = st.dev ? `<b>${esc(st.dev)}</b> · usuário <b>${esc(nomeDe(st.usuario) || '—')}</b>${meuPerfil() ? ' · ' + esc(NOMES_PERFIL[meuPerfil()]) : ''}` : 'Ainda não configurado.';
   $('cfgTrava').classList.toggle('hidden', editar); $('cfgEdit').classList.toggle('hidden', !editar);
-  $('aDev').value = st.dev; $('aUser').innerHTML = '<option value="">Escolha…</option>' + EQUIPE.map(n => `<option${n === st.usuario ? ' selected' : ''}>${esc(n)}</option>`).join('');
+  $('aDev').value = st.dev; $('aUser').innerHTML = '<option value="">Escolha…</option>' + EQUIPE.map(n => `<option value="${esc(n)}"${n === st.usuario ? ' selected' : ''}>${esc(nomeDe(n))}</option>`).join('');
   $('rotNovoCod').textContent = temCod ? 'Novo código do responsável (deixe em branco para manter)' : 'Criar código do responsável (4 dígitos)';
   $('aNovo1').value = ''; $('aNovo2').value = ''; $('aCodigo').value = ''; $('ajOk').textContent = '';
   $('aSom').checked = st.som !== false;
@@ -745,7 +759,7 @@ $('bSalvarAj').addEventListener('click', async () => {
     if (c1 !== c2) { $('ajOk').textContent = ' Os códigos não conferem.'; return; }
     st.admHash = await hashCod(c1);
   }
-  st.dev = dev; st.usuario = user; salvar(); desbloqueado = false; desenharAj(); desenharHoje(); aviso('Configuração salva e travada.');
+  st.dev = dev; st.usuario = user; salvar(); desbloqueado = false; desenharPerfil(); desenharAj(); desenharHoje(); aviso('Configuração salva e travada.');
 });
 $('aSom').addEventListener('change', () => { st.som = $('aSom').checked; salvar(); });
 let promptInstalar = null;
@@ -1133,7 +1147,7 @@ recalcularEstoque();
 
 iniciarConta();
 
-$('bInicio').classList.toggle('hidden', !daAba('temInicio') && !daAba('verComo'));
+desenharPerfil();
 atualizarContadores(); desenharHoje();
 if (!st.dev || !st.usuario) setTimeout(() => ir('aj'), 300);
 }
