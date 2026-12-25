@@ -35,6 +35,8 @@ O app entra com a conta Microsoft (registro no Entra: `08079724-bb68-4a8b-8cf7-5
 
 **Faixa "lançamentos não enviados":** aparece no alto quando algo está parado no celular (envio falhou, login vencido, sem internet ou mais de 1 minuto de espera). Vermelha: tocar para enviar. Amarela: falta internet. Um envio travado é abandonado depois de 45 segundos e pode ser repetido, porque o mesmo `Id` conta uma vez só.
 
+**Perfis:** vêm do app de dietas (Configurações ▸ Pessoas e perfis), no arquivo `Perfis do estoque.json` da pasta `Controle Estoque`, pelo nome do usuário do aparelho. O nome completo de cada pessoa também vem de lá e só aparece na tela: nos lançamentos e na planilha segue o nome de `equipe.js`. Formulador não vê a Contagem. Preparador não usa o Estoque. Sem perfil, ou sem o arquivo, o app faz tudo.
+
 **Nota fiscal:** nas entradas sem número, o app pergunta uma vez ("Digitar a nota" ou "Sem nota") e nunca impede de salvar. Sem nota, o campo vai em branco.
 
 **Regras iguais no app e na planilha:**
