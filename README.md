@@ -37,6 +37,8 @@ O app entra com a conta Microsoft (registro no Entra: `08079724-bb68-4a8b-8cf7-5
 
 **Nota fiscal:** nas entradas sem número, o app pergunta uma vez ("Digitar a nota" ou "Sem nota") e nunca impede de salvar. Sem nota, o campo vai em branco.
 
+**Calculadora:** ao tocar no campo de quantidade aparece o botão "Fazer conta". O resultado entra no campo como se tivesse sido digitado; a conta não é gravada nem vai para o CSV.
+
 **Regras iguais no app e na planilha:**
 - `Hora de início` é quando foi lançado; `Hora de conclusão` é o dia do movimento. Saída lançada para dias à frente já saiu do estoque físico: diante da contagem, vale a hora em que foi lançada.
 - Lançamento desfeito continua com o mesmo `Id` e o movimento `Desfeito – …`, e deixa de contar em qualquer arquivo onde apareça.
