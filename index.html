@@ -124,6 +124,10 @@ h2{font-size:20px;margin:6px 0 12px;color:var(--verde)}
   .qtd{display:grid;grid-template-columns:64px minmax(0,1fr) 64px;gap:8px}
   .qtd button{min-height:60px;border-radius:12px;border:2px solid var(--linha);background:#fff;font-size:28px;font-weight:700}
   .qtd input{min-height:60px;border-radius:12px;border:2px solid var(--verde);text-align:center;font-size:28px;font-weight:800;width:100%;background:#fff}
+  .rot-calc{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px}
+  #bCalc{display:flex;align-items:center;gap:6px;color:var(--verde);border:2px solid var(--verde);flex:none}
+  #bCalc.sumido{visibility:hidden}
+  #bCalc svg{width:22px;height:22px}
   #fNF,#fData{width:100%;min-height:48px;border-radius:12px;border:1px solid var(--linha);padding:0 12px;font-size:16px;background:#fff}
   #erroForm{color:var(--erro);font-weight:700;margin-top:10px}
   .estq{margin-top:10px;padding:8px 10px;border-radius:10px;background:var(--oliva-cl);font-size:15px}
@@ -148,7 +152,7 @@ h2{font-size:20px;margin:6px 0 12px;color:var(--verde)}
     <div id="blNF" class="hidden"><div class="rot">Nota fiscal <span class="muted">(se tiver)</span></div><input id="fNF" inputmode="numeric" autocomplete="off"></div>
     <div id="avisoCont" class="aviso hidden" style="margin-top:12px"></div>
     <div id="blUnid"><div class="rot">Lançar em</div><div class="seg" id="segUnid" style="grid-template-columns:repeat(2,minmax(0,1fr))"></div></div>
-    <div class="rot" id="rotQtd">Quantidade</div>
+    <div class="rot rot-calc"><span id="rotQtd">Quantidade</span><button type="button" class="btn sumido" id="bCalc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8.5 7.5h7M8.5 12h.1M12 12h.1M15.5 12h.1M8.5 16.5h.1M12 16.5h.1M15.5 16.5h.1"/></svg>Fazer conta</button></div>
     <div class="qtd"><button id="bMenos" aria-label="Diminuir">−</button><input id="fQtd" inputmode="decimal" autocomplete="off"><button id="bMais" aria-label="Aumentar">+</button></div>
     <div id="conv" class="muted" style="margin-top:6px;font-weight:600"></div>
     <div id="cmpCont" style="margin-top:6px;font-weight:700"></div>
@@ -293,10 +297,36 @@ nav .badge{position:absolute;top:6px;left:calc(50% + 6px);background:var(--erro)
 #toast button{background:none;border:0;color:#CFE6B8;font-weight:800;min-height:40px}
 #dlg{position:fixed;inset:0;z-index:10;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:20px}
 #dlg .card{max-width:420px;width:100%}
+#calc{position:fixed;inset:0;z-index:10;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
+#calc .folha{background:#fff;width:100%;max-width:480px;max-height:100%;overflow:auto;border-radius:18px 18px 0 0;padding:14px 14px calc(env(safe-area-inset-bottom) + 14px);outline:0}
+#calcProd{font-weight:700;color:var(--verde);line-height:1.25}
+#calcVisor{background:var(--oliva-cl);border-radius:12px;padding:10px 12px;margin:8px 0;text-align:right;overflow-wrap:anywhere}
+#calcConta{font-size:22px;font-weight:600;min-height:32px}
+#calcRes{font-size:30px;font-weight:800;color:var(--verde);line-height:1.25;min-height:38px}
+#calcAviso{color:var(--erro);font-weight:700;font-size:15px;min-height:23px;margin-bottom:6px}
+#calcTeclas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}
+#calcTeclas button{min-height:54px;border-radius:12px;border:1px solid var(--linha);background:#fff;font-size:24px;font-weight:700;touch-action:manipulation}
+#calcTeclas .op{background:var(--oliva-cl);color:var(--verde);font-size:28px}
+#calcTeclas .txt{font-size:17px}
+#calcTeclas .l2{grid-column:span 2}#calcTeclas .l3{grid-column:span 3}
+#calcUsar:disabled{opacity:.45;cursor:default}
 </style>
 
 <div id="toast" class="hidden" role="status"><span id="toastTxt"></span><button id="toastBtn"></button></div>
 <div id="dlg" class="hidden"><div class="card"><p id="dlgTxt" style="margin-top:0"></p><div class="linha-bts"><button class="btn" id="dlgNao">Cancelar</button><button class="btn pri" id="dlgSim">Confirmar</button></div></div></div>
+<div id="calc" class="hidden" role="dialog" aria-modal="true" aria-label="Calculadora"><div class="folha" tabindex="-1">
+  <div id="calcProd"></div>
+  <div id="calcVisor"><div id="calcConta"></div><div id="calcRes" aria-live="polite"></div></div>
+  <div id="calcAviso" role="status"></div>
+  <div id="calcTeclas">
+    <button data-k="C" class="txt l2">Limpar</button><button data-k="<" class="txt">Apagar</button><button data-k="÷" class="op" aria-label="dividir">÷</button>
+    <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><button data-k="×" class="op" aria-label="vezes">×</button>
+    <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button data-k="−" class="op" aria-label="menos">−</button>
+    <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button data-k="+" class="op" aria-label="mais">+</button>
+    <button data-k="0" class="l3">0</button><button data-k="," aria-label="vírgula">,</button>
+  </div>
+  <div class="linha-bts"><button class="btn" id="calcFechar" style="min-height:56px">Cancelar</button><button class="btn pri" id="calcUsar" style="flex:2;min-height:56px;font-size:18px"></button></div>
+</div></div>
 
 <script src="produtos.js"></script>
 <script src="equipe.js"></script>
@@ -309,7 +339,7 @@ const CHAVE = 'estoqueNutricao.v1';
 const PARAM_PRODUTO = 'r9b42fa5d7cac4fa08dc9a4ca83179f62';   // campo "Produto" do link do Forms
 const BANCADAS = ['Carne', 'Herbívoros', 'Aves', 'Primatas', 'Biotério'];
 const EQUIPE = (window.EQUIPE || []).map(s => String(s).trim()).filter(Boolean);
-const APP_VERSAO = '2.14';
+const APP_VERSAO = '2.15';
 const PRODS = (window.PRODUTOS || []);
 const $ = id => document.getElementById(id);
 const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/\s+/g, ' ').trim();
@@ -486,6 +516,7 @@ function abrirForm(p) {
   if (!p) return;
   atual = p; mostrar('form');
   $('fProd').textContent = p.n; $('fUn').textContent = 'Contar em: ' + p.u; $('fCod').textContent = 'Código ' + p.c;
+  $('bCalc').classList.add('sumido');
   $('fQtd').value = ''; $('fNF').value = ''; $('fVal').value = ''; $('fData').value = hojeISO(); $('fData').max = isoMais(MAX_FUTURO); $('avisoData').textContent = ''; $('erroForm').textContent = '';
   banc = ''; $('fQuem').textContent = st.usuario || '— configure em Ajustes';
   segmento('segBanc', BANCADAS, banc, v => { banc = v; });
@@ -556,6 +587,65 @@ $('fData').addEventListener('input', () => {
   if (mov === 'Contagem') definirMov(mov);
 });
 $('bMenos').addEventListener('click', () => { const n = lerQtd(); mostrarQtd(Math.max(0, (isNaN(n) ? 0 : n) - 1)); mostrarConv(); });
+
+// ---------------------------------------------------------------- calculadora da quantidade
+// Só escreve o resultado no campo fQtd, como se tivesse sido digitado. A conta não é gravada nem enviada.
+let partesCalc = [];   // números (texto, com vírgula) e sinais, alternados
+const CALC_MAX = 9999999;
+function calcular(partes) {
+  const t = partes.slice(); if (/^[+−×÷]$/.test(t[t.length - 1])) t.pop();   // sinal solto no fim ainda não conta
+  if (!t.length) return null;
+  const n = x => parseFloat(x.replace(',', '.')), somas = [n(t[0])];
+  for (let i = 1; i < t.length; i += 2) {
+    const v = n(t[i + 1]), u = somas.length - 1;
+    if (t[i] === '×') somas[u] *= v; else if (t[i] === '÷') somas[u] /= v; else somas.push(t[i] === '−' ? -v : v);
+  }
+  return Math.round(somas.reduce((a, b) => a + b, 0) * 1000) / 1000;   // 3 casas, como mostrarQtd
+}
+const numBR = n => String(n).replace('.', ',').replace('-', '−');
+const unidCalc = n => unid === 'peso' ? atual.su : nomeEmb(atual, n);
+function desenharCalc() {
+  const r = calcular(partesCalc), valido = r !== null && isFinite(r) && r >= 0 && r <= CALC_MAX;
+  $('calcConta').textContent = partesCalc.join(' ') || '0';
+  $('calcRes').textContent = r === null || !isFinite(r) ? '' : '= ' + numBR(r);
+  $('calcAviso').textContent = r === null || valido && (unid === 'peso' || Number.isInteger(r)) ? ''
+    : !isFinite(r) ? 'Não dá para dividir por zero.' : r < 0 ? 'O resultado ficou negativo. Confira a conta.' : r > CALC_MAX ? 'O resultado ficou grande demais. Confira a conta.'
+    : `Deu número quebrado. Em ${nomeEmb(atual, 2)}, use número inteiro.`;
+  $('calcUsar').disabled = !valido;
+  $('calcUsar').textContent = valido ? `Usar ${numBR(r)} ${unidCalc(r)}` : 'Usar';
+}
+function teclaCalc(k) {
+  const u = partesCalc.length - 1, ult = partesCalc[u], sinal = /^[+−×÷]$/;
+  if (k === 'C') partesCalc = [];
+  else if (k === '<') { if (u >= 0) { if (ult.length > 1) partesCalc[u] = ult.slice(0, -1); else partesCalc.pop(); } }
+  else if (sinal.test(k)) { if (u >= 0) { if (sinal.test(ult)) partesCalc[u] = k; else partesCalc.push(k); } }
+  else if (u < 0 || sinal.test(ult)) partesCalc.push(k === ',' ? '0,' : k);
+  else if (k === ',') { if (!ult.includes(',')) partesCalc[u] += ','; }
+  else if (ult === '0') partesCalc[u] = k;
+  else if (ult.length < 8) partesCalc[u] += k;
+  desenharCalc();
+}
+function abrirCalc() {
+  const q = lerQtd(); partesCalc = isNaN(q) || q === 0 ? [] : [String(q).replace('.', ',')];
+  $('calcProd').textContent = `${$('rotQtd').textContent} · ${atual.n}`;
+  $('calc').classList.remove('hidden'); $('calc').firstElementChild.focus(); desenharCalc();   // tirar o foco do campo fecha o teclado do celular
+}
+function fecharCalc() { $('calc').classList.add('hidden'); }
+function usarCalc() { if ($('calcUsar').disabled) return; mostrarQtd(calcular(partesCalc)); $('erroForm').textContent = ''; fecharCalc(); mostrarConv(); }
+$('fQtd').addEventListener('focus', () => $('bCalc').classList.remove('sumido'));
+$('bCalc').addEventListener('click', abrirCalc);
+$('calcTeclas').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; teclaCalc(b.dataset.k); $('calc').firstElementChild.focus(); });
+$('calcFechar').addEventListener('click', fecharCalc);
+$('calcUsar').addEventListener('click', usarCalc);
+document.addEventListener('keydown', e => {   // teclado do computador
+  if ($('calc').classList.contains('hidden') || e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = { '*': '×', x: '×', '/': '÷', '-': '−', '.': ',', Backspace: '<', Delete: 'C' }[e.key] || e.key;
+  if (e.key === 'Escape') fecharCalc();
+  else if (e.key === '=' || (e.key === 'Enter' && e.target.tagName !== 'BUTTON')) usarCalc();
+  else if (/^[\d,+−×÷<C]$/.test(k)) teclaCalc(k);
+  else return;
+  e.preventDefault();
+});
 $('bCancelaForm').addEventListener('click', () => mostrar('inicio'));
 $('bSalvar').addEventListener('click', async () => {
   const err = m => { $('erroForm').textContent = m; };
