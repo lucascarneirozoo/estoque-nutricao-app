@@ -29,7 +29,7 @@ Publicado em: https://lucascarneirozoo.github.io/estoque-nutricao-app/ (GitHub P
 3. Nos celulares, abrir o app com internet e tocar em **Atualizar** quando aparecer o aviso.
 
 ## Envio automático (OneDrive)
-O app entra com a conta Microsoft (registro no Entra: `08079724-bb68-4a8b-8cf7-5fa77964af9a`, contas organizacionais e pessoais, permissão delegada `Files.ReadWrite.All`) e grava um arquivo `.csv` por envio na subpasta **Lancamentos app** da pasta compartilhada (`PASTA_LINK` em `index.html`). A planilha lê essa subpasta pelo Power Query (Dados ▸ Atualizar tudo). Para migrar para o OneDrive do Zoo, troque `PASTA_LINK` e o caminho da consulta na planilha.
+O app entra com a conta Microsoft (registro no Entra: `08079724-bb68-4a8b-8cf7-5fa77964af9a`, contas organizacionais e pessoais, permissão delegada `Files.ReadWrite.All`) e grava um arquivo `.csv` por envio na subpasta **Lancamentos app** da pasta compartilhada (`PASTA_NUMERO` e `PASTA_LINK` em `index.html`; só entra a conta liberada pelo dono no OneDrive). A planilha lê essa subpasta pelo Power Query (Dados ▸ Atualizar tudo). Para migrar para o OneDrive do Zoo, troque `PASTA_NUMERO`, `PASTA_LINK` e o caminho da consulta na planilha.
 
 **Um arquivo por mês:** uma vez por dia, cada celular junta os próprios arquivos em um só por mês (`<código do celular>_AAAA-MM.csv`). Os pequenos só vão para a lixeira do OneDrive depois de conferir que todas as linhas estão no arquivo do mês. Nenhum celular mexe nos arquivos de outro. Não apague o `000_modelo_nao_apagar.csv`.
 

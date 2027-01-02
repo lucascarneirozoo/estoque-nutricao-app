@@ -339,7 +339,7 @@ const CHAVE = 'estoqueNutricao.v1';
 const PARAM_PRODUTO = 'r9b42fa5d7cac4fa08dc9a4ca83179f62';   // campo "Produto" do link do Forms
 const BANCADAS = ['Carne', 'Herbívoros', 'Aves', 'Primatas', 'Biotério'];
 const EQUIPE = (window.EQUIPE || []).map(s => String(s).trim()).filter(Boolean);
-const APP_VERSAO = '2.15';
+const APP_VERSAO = '2.16';
 const PRODS = (window.PRODUTOS || []);
 const $ = id => document.getElementById(id);
 const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/\s+/g, ' ').trim();
@@ -829,7 +829,10 @@ if ('serviceWorker' in navigator && window.isSecureContext) {
 
 // ---------------------------------------------------------------- envio automático para o OneDrive
 const CLIENT_ID = '08079724-bb68-4a8b-8cf7-5fa77964af9a';
-const PASTA_LINK = 'https://1drv.ms/f/c/ba31e598bb7f2c19/IgCmqIlPVR-GRI2TUxSASnlIAZE391OoltMtqKeL_3xHAd4?e=kKVPvh';
+// Pasta "Controle Estoque". O link é do tipo "pessoas com acesso existente": sozinho não abre nada, só entra a conta liberada pelo dono no OneDrive.
+// O número da pasta vale para toda conta liberada, mesmo que o link mude. O link fica para quem ainda não aceitou o convite.
+const PASTA_LINK = 'https://1drv.ms/f/c/BA31E598BB7F2C19/AqaoiU9VH4ZEjZNTFIBKeUg?e=j25o6e';
+const PASTA_NUMERO = '/drives/BA31E598BB7F2C19/items/BA31E598BB7F2C19!s4f89a8a61f5544868d935314804a7948';
 const SUBPASTA = 'Lancamentos app';
 const ESCOPOS = ['Files.ReadWrite.All'];
 const GRAPH = 'https://graph.microsoft.com/v1.0';
@@ -878,9 +881,18 @@ async function graph(tok, url, opt = {}) {
   return r.status === 204 ? null : r.json();
 }
 function idCompartilhamento(url) { return 'u!' + btoa(unescape(encodeURIComponent(url))).replace(/=+$/, '').replace(/\//g, '_').replace(/\+/g, '-'); }
+// Pelo número, depois pelo link e, por último, pelo link aceitando o convite. Só troca de caminho quando a resposta é "sem acesso".
+async function raizEstoque(tok) {
+  const link = `/shares/${idCompartilhamento(PASTA_LINK)}/driveItem`; let erro;
+  for (const [url, opt] of [[PASTA_NUMERO], [link], [link, { headers: { Prefer: 'redeemSharingLink' } }]]) {
+    try { return await graph(tok, url, opt); }
+    catch (e) { if (![400, 403, 404].includes(e.status)) throw e; erro = e; }
+  }
+  throw erro;
+}
 async function pasta(tok) {
   if (st.od && st.od.conta === conta.homeAccountId && st.od.drive && st.od.sub) return st.od;
-  const raiz = await graph(tok, `/shares/${idCompartilhamento(PASTA_LINK)}/driveItem`);
+  const raiz = await raizEstoque(tok);
   const drive = raiz.parentReference.driveId; let sub;
   try { sub = await graph(tok, `/drives/${drive}/items/${raiz.id}:/${encodeURIComponent(SUBPASTA)}`); }
   catch (e) {
